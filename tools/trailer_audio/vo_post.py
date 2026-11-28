@@ -32,7 +32,8 @@ WHISPER_LINES = {"v05": "volume=0.55,lowpass=f=4500,aecho=0.8:0.6:60|120:0.3|0.1
 
 
 def norm(s):
-    return re.sub(r"[^a-z ]", "", s.lower().replace("-", " ")).split()
+    s = re.sub(r"<[a-z]+>", "", s.lower())
+    return re.sub(r"[^a-z ]", "", s.replace("-", " ")).split()
 
 
 def transcribe(path):
@@ -47,7 +48,20 @@ LINE_PITCH = {"d04": 0.8, "d02": 0.66}   # lines the deepest voice made unintell
 WHISPER_LINES = {"v05": "volume=0.9,highpass=f=120,aecho=0.8:0.6:60:0.2"}
 
 
+# the 30 s cut (BAD-941): no echo, no soft clipping, little pitch shift. Clean, close and dry; the room is the mix's.
+CLEAN = {
+    "narr": (0.93, 1.0, "lowshelf=f=140:g=5,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=0.06:ratio=3:attack=8:release=120:makeup=3"),
+    "default": (1.0, 1.0, "highpass=f=80,equalizer=f=3000:t=q:w=1:g=2,acompressor=threshold=0.06:ratio=3:attack=8:release=100:makeup=3"),
+}
+
+
 def dress(src, who, lid, out):
+    if SET == "30":
+        pitch, tempo, extra = CLEAN.get(who, CLEAN["default"])
+        chain = ("silenceremove=start_periods=1:start_threshold=-45dB,silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB:stop_silence=0.45,asetrate=%d,aresample=48000,atempo=%.4f,%s,"
+                 "loudnorm=I=-20:TP=-3:LRA=7,alimiter=limit=0.8" % (int(24000 * pitch), tempo / pitch, extra))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-af", chain, "-ar", "48000", "-ac", "1", out], check=True)
+        return
     pitch, tempo, extra = PROFILES[who]
     pitch = LINE_PITCH.get(lid, pitch)
     extra = WHISPER_LINES.get(lid, extra)
@@ -66,7 +80,7 @@ def main():
         if only and ln["id"] not in only:
             continue
         best, score = None, -1
-        for t in range(3):
+        for t in range(int(os.environ.get("CPDH_TAKES", "3"))):
             p = os.path.join(HERE, "raw" + SET, "%s_%d.wav" % (ln["id"], t))
             if not os.path.exists(p):
                 continue
@@ -75,6 +89,11 @@ def main():
             heard = transcribe(tmp)
             s_ = difflib.SequenceMatcher(None, norm(heard), norm(ln["text"])).ratio()
             print(ln["id"], t, round(s_, 2), repr(heard), flush=True)
+            try:
+                dur_ = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", tmp], capture_output=True, text=True).stdout)
+            except ValueError:
+                dur_ = 99.0
+            s_ = s_ - 0.01 * dur_          # a clean match wins; among equals the tighter take (no dead air)
             if s_ > score:
                 best, score = tmp, s_
         out = os.path.join(HERE, "vo" + SET, ln["id"] + ".wav")

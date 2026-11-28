@@ -9,23 +9,28 @@ FPS = 24
 
 # (name, seconds). "m_*" are the 1 s action-montage cuts; "t_*" are cards built in edit30.py.
 SEQ = [
-    ("t_summer", 2.6),                    # 1 the hook: black, COMING SUMMER 2029
-    ("reveal", 5.2),                      # 2 burning city, push in on Sprinkles
-    ("pep", 6.2),                         # 3 the pep talk, music dead
-    ("m_hop", 1.0), ("m_fork", 1.1), ("t_mercy", 0.6),
-    ("m_slice", 1.1), ("m_hammer", 1.0), ("m_band", 1.2), ("t_crumbs", 0.6),
-    ("m_sword", 0.8),                     # 4 the action montage (7.4 s)
-    ("climax", 2.8),                      # 5 the leap at the oven
-    ("title", 2.6),                       # 6 the title card
-    ("stinger", 6.2),                     # 7 the stinger
+    ("t_summer", 2.4),                    # 1 the hook: black, COMING SUMMER 2029
+    ("reveal", 5.8),                      # 2 burning city, push in on Sprinkles
+    ("pep", 10.3),                        # 3 the pep talk, music dead, a beat before every line
+    ("m_hop", 0.9), ("m_fork", 0.9), ("t_mercy", 0.45),
+    ("m_slice", 1.0), ("m_hammer", 0.9), ("m_band", 1.0), ("t_crumbs", 0.45),
+    ("m_sword", 0.8),                     # 4 the action montage (6.4 s)
+    ("climax", 2.4),                      # 5 the leap at the oven
+    ("title", 2.0),                       # 6 the title card
+    ("stinger", 8.4),                     # 7 the stinger
 ]
 
 # (shot, line id, offset into the shot in seconds)
 VO = [
-    ("reveal", "n01", 0.3), ("reveal", "n02", 2.3),
-    ("pep", "s01", 0.5), ("pep", "v01", 2.7), ("pep", "s02", 4.5),
-    ("stinger", "f01", 0.6), ("stinger", "s03", 2.7),
+    ("reveal", "n01", 0.4), ("reveal", "n02", 2.5),
+    ("pep", "s01", 1.8), ("pep", "v01", 4.1), ("pep", "s02", 7.3),
+    ("stinger", "f01", 0.5), ("stinger", "s03", 3.5),
 ]
+
+# pep camera cuts (seconds into the shot): wide, Sprinkles, Velvet, wide beat, Sprinkles
+PEP_CUTS = [1.4, 3.7, 6.2, 7.0]
+# stinger cuts: Funfetti, Sprinkles, the hop-off
+STING_CUTS = [3.3, 6.6]
 
 START, DUR = {}, {}
 _t = 0.0
@@ -36,7 +41,7 @@ for _n, _d in SEQ:
 TOTAL = _t
 
 # seconds of each processed VO line (tools/trailer_audio/vo30/index.json)
-LINE_DUR = {"n01": 1.763, "n02": 2.9, "s01": 1.705, "v01": 1.313, "s02": 1.38, "f01": 1.425, "s03": 3.192}
+LINE_DUR = {"n01": 1.333, "n02": 2.582, "s01": 1.552, "v01": 1.727, "s02": 2.873, "f01": 2.603, "s03": 3.119}
 
 
 def frames(name):

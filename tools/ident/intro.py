@@ -78,10 +78,10 @@ def card_overlay(path, ttf):
 
 
 def read_wav(p):
-    with wave.open(p, "rb") as w:
-        ch, sr = w.getnchannels(), w.getframerate()
-        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0
-    return x.reshape(-1, ch), sr
+    """Any wav (the ident's sting is 24-bit; reading it as 16-bit turned it into static, BAD-941)
+    decoded by ffmpeg to float stereo at 48 kHz."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2), SR
 
 
 def write_wav(p, x):
@@ -106,7 +106,7 @@ def tail_sound(total):
         sting = np.repeat(sting, 2, axis=1)
     n = int(total * SR)
     out = np.zeros((n, 2), dtype=np.float32)
-    out[: min(n, len(sting))] += sting[:n]
+    out[: min(n, len(sting))] += sting[:n] * 0.8      # the sting is mastered hot; headroom for the AAC/Opus round trip
     t0 = 8.35
     i = int(t0 * SR)
     tt = np.arange(n - i) / SR

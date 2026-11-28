@@ -48,18 +48,19 @@ def _sprinkles(p):
     for i, s in enumerate((-1, 1)):
         prim("cube", p.name + "_hbt%d" % i, (s * 0.02, R * 0.84, R * 0.5 - 0.05), (0.012, 0.004, 0.06), blk, p.pivot,
              rot=(0.15, 0, s * 0.2), seg=4)
-    # the toothpick broadsword, stuck in her side, frilly cellophane at the hilt
-    w = _weapon_root(p, "sword", (R * 0.88, 0.0, -R * 0.05), (0, 0.55, 0))
-    wood = mat("toothpick", WOOD, 0.55)
-    prim("cyl", p.name + "_blade", (0, 0, 0.36), (0.017, 0.009, 0.3), wood, w, seg=10, rot=(0, 0, 0.0))
-    prim("cone", p.name + "_tip", (0, 0, 0.72), (0.017, 0.009, 0.1), wood, w, seg=10)
-    prim("cube", p.name + "_guard", (0, 0, 0.06), (0.05, 0.012, 0.01), mat("guard", (0.5, 0.4, 0.25), 0.5), w, smooth=False)
-    cols = [(0.95, 0.15, 0.3), (0.2, 0.6, 1.0), (1.0, 0.85, 0.15), (0.3, 0.9, 0.5)]
-    for i in range(8):
-        a = i * math.pi / 4
-        prim("cone", p.name + "_frill%d" % i, (math.cos(a) * 0.012, math.sin(a) * 0.012, -0.025),
-             (0.006, 0.004, 0.06), mat("frill%d" % (i % 4), cols[i % 4], 0.3, alpha=1.0), w, seg=4,
-             rot=(math.sin(a) * 0.5, -math.cos(a) * 0.5, 0))
+    # the toothpick broadsword: a toothpick as long as she is tall, jammed into her side like a party snack,
+    # red cellophane frill on top (it reads as a toothpick before it reads as a sword)
+    w = _weapon_root(p, "sword", (R * 0.8, 0.0, R * 0.1), (0, 0.5, 0))
+    wood = mat("toothpick", (0.9, 0.62, 0.22), 0.4)
+    prim("cyl", p.name + "_blade", (0, 0, 0.55), (0.024, 0.024, 0.5), wood, w, seg=12)
+    prim("cone", p.name + "_tip", (0, 0, -0.1), (0.024, 0.024, 0.1), wood, w, seg=12, rot=(math.pi, 0, 0))
+    prim("sphere", p.name + "_knob", (0, 0, 1.06), (0.035, 0.035, 0.035), wood, w, seg=12)
+    cols = [(1.0, 0.1, 0.25), (0.15, 0.6, 1.0), (1.0, 0.85, 0.1), (0.25, 0.95, 0.4), (0.9, 0.2, 0.9), (1.0, 0.45, 0.1)]
+    for i in range(12):
+        a = i * math.pi / 6
+        prim("cone", p.name + "_frill%d" % i, (math.cos(a) * 0.04, math.sin(a) * 0.04, 1.14),
+             (0.03, 0.008, 0.2), mat("frill%d" % (i % 6), cols[i % 6], 0.25, emit=cols[i % 6], estr=0.5), w, seg=4,
+             rot=(math.sin(a) * 0.7, -math.cos(a) * 0.7, 0))
 
 
 def _velvet30(p):
@@ -67,13 +68,17 @@ def _velvet30(p):
     for i, az in enumerate((-48, -30, -14, 0, 14, 30, 48)):
         ln = 0.06 + 0.02 * ((i * 5) % 3)
         _feature(p, "bang%d" % i, az, 56 - abs(az) * 0.15, 0.992, (0.011, 0.007, ln), ch, seg=8)
-    # dual Pocky-stick katanas, one stuck in each side
+    # dual Pocky-stick katanas: long chocolate-dipped sticks with a bare biscuit grip, one stuck in each side
+    # and angled out like a V. Pocky is thin, so they are thick enough to read at a distance.
+    pocky = mat("pocky", (0.09, 0.035, 0.018), 0.2, coat=0.7)
+    biscuit = mat("biscuit", (0.9, 0.74, 0.46), 0.7)
     for s in (-1, 1):
-        w = _weapon_root(p, "kat%d" % s, (s * R * 0.9, 0.0, -R * 0.02), (0, s * 0.6, 0))
-        prim("cyl", p.name + "_kb%d" % s, (0, 0, 0.3), (0.0075, 0.005, 0.28), mat("pocky", CHOC, 0.2, coat=0.6), w, seg=8)
-        prim("cone", p.name + "_kt%d" % s, (0, 0, 0.6), (0.0075, 0.005, 0.03), mat("pocky", CHOC, 0.2, coat=0.6), w, seg=8)
-        prim("cyl", p.name + "_kh%d" % s, (0, 0, -0.01), (0.0075, 0.0075, 0.06), mat("biscuit", (0.8, 0.65, 0.4), 0.7), w, seg=8)
-        prim("cyl", p.name + "_ks%d" % s, (0, 0, 0.07), (0.028, 0.028, 0.004), mat("tsuba", (0.5, 0.35, 0.1), 0.3, metal=1.0), w, seg=14)
+        w = _weapon_root(p, "kat%d" % s, (s * R * 0.78, 0.0, R * 0.05), (0, s * 0.75, 0))
+        prim("cyl", p.name + "_kb%d" % s, (0, 0, 0.62), (0.02, 0.02, 0.5), pocky, w, seg=12)
+        prim("cone", p.name + "_kt%d" % s, (0, 0, 1.17), (0.02, 0.02, 0.06), pocky, w, seg=12)
+        prim("cyl", p.name + "_kh%d" % s, (0, 0, -0.04), (0.017, 0.017, 0.14), biscuit, w, seg=12)
+        # the dip line, a blob of extra chocolate and a few sprinkles stuck in it
+        prim("sphere", p.name + "_kd%d" % s, (0, 0, 0.14), (0.034, 0.034, 0.028), pocky, w, seg=10)
 
 
 def _funfetti30(p):
@@ -87,12 +92,12 @@ def _funfetti30(p):
     p.flame = flame
     p.flame_light = point(p.name + "_cl", (0, 0, 0), 12, (1.0, 0.55, 0.2), radius=0.02)
     p.flame_light.parent = flame
-    # the giant lollipop hammer
-    w = _weapon_root(p, "hammer", (-R * 0.86, 0.0, -R * 0.05), (0, -0.5, 0))
-    prim("cyl", p.name + "_hs", (0, 0, 0.28), (0.016, 0.016, 0.28), mat("lstick", (0.92, 0.9, 0.85), 0.5), w, seg=10)
-    cols = [(1.0, 0.2, 0.5), (0.97, 0.95, 0.95), (0.1, 0.8, 1.0), (1.0, 0.85, 0.2), (1.0, 0.2, 0.5)]
-    for i, (r_, col) in enumerate(zip((0.19, 0.155, 0.12, 0.085, 0.05), cols)):
-        prim("cyl", p.name + "_hd%d" % i, (0, 0, 0.62), (r_, 0.035 + 0.004 * i, r_), mat("lol%d" % i, col, 0.12, coat=1.0, sss=0.1), w, seg=28,
+    # the lollipop hammer: a lollipop with a head bigger than her own, rainbow swirl, white paper stick
+    w = _weapon_root(p, "hammer", (-R * 0.8, 0.0, R * 0.0), (0, -0.4, 0))
+    prim("cyl", p.name + "_hs", (0, 0, 0.4), (0.02, 0.02, 0.4), mat("lstick", (0.95, 0.94, 0.9), 0.5), w, seg=12)
+    cols = [(1.0, 0.1, 0.4), (0.97, 0.95, 0.95), (0.1, 0.85, 1.0), (1.0, 0.85, 0.15), (0.6, 0.25, 1.0), (1.0, 0.1, 0.4), (0.97, 0.95, 0.95)]
+    for i, (r_, col) in enumerate(zip((0.36, 0.31, 0.26, 0.21, 0.16, 0.11, 0.06), cols)):
+        prim("cyl", p.name + "_hd%d" % i, (0, -0.002 * i, 0.86), (r_, 0.05 + 0.004 * i, r_), mat("lol%d" % i, col, 0.1, coat=1.0, sss=0.1, emit=col, estr=0.15), w, seg=40,
              rot=(math.pi / 2, 0, 0))
 
 
