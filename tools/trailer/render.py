@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 
 import shots  # noqa: E402
 import shots30  # noqa: E402,F401  (the 30 s trailer, BAD-931)
+import v3_shots  # noqa: E402,F401  (the v3 trailer, BAD-957)
 
 
 def main():
