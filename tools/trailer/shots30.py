@@ -87,8 +87,8 @@ def kitchen(a, b, wx=-6.0, edge_x=24.0, window=True, strength=2.6, splash=True, 
 def pastries(n, x0, x1, y0, y1, yaw, seed=5, glow=(0.6, 0.15, 1.0), burnt=True, scale=1.0):
     """A crowd of burnt pastries: cheap shared-material baguettes and croissants with glowing eyes."""
     r = random.Random(seed)
-    crust = mat("SwBurnt", (0.045, 0.022, 0.013), 0.7, bump=0.5, bump_scale=40)
-    crust2 = mat("SwBurnt2", (0.1, 0.05, 0.02), 0.7, bump=0.5, bump_scale=40)
+    crust = mat("SwBurnt", (0.09, 0.045, 0.026), 0.7, bump=0.5, bump_scale=40)
+    crust2 = mat("SwBurnt2", (0.16, 0.08, 0.035), 0.7, bump=0.5, bump_scale=40)
     eye = mat("SwEye", (0.3, 0.05, 0.5), 0.3, emit=glow, estr=12.0)
     out = []
     for i in range(n):
@@ -147,7 +147,7 @@ def reveal(sc, preview):
 def pep(sc, preview):
     """0:08 three heroes dead still facing a swarm of burnt pastries. Music is gone."""
     a, b = 1, T.frames("pep")
-    look(a, b, preview, haze=0.01, world=(0.0015, 0.001, 0.003))
+    look(a, b, preview, haze=0.01, world=(0.0015, 0.001, 0.003), exposure=-0.35)
     kitchen(a, b, wx=-5.0)
     yaw = 0.95
     sp = hero("sprinkles", -1.3, -0.1, yaw, a, b, 2, breathe=True)
@@ -158,7 +158,7 @@ def pep(sc, preview):
     candle_flicker(fu, a, b)
     blink(sp, secs(2.6)); blink(fu, secs(3.4)); blink(ve, secs(5.0))
     talk_lines("pep", {"s01": sp, "v01": ve, "s02": sp})
-    sw = pastries(52, 2.8, 10.0, 0.2, 6.0, -1.05, seed=5, scale=1.3)
+    sw = pastries(1300, 1.5, 14.0, -2.5, 9.0, -1.05, seed=5, scale=1.25)
     # the swarm shuffles forward a hair over the scene
     for i, r_ in enumerate(sw):
         for f, d in ((a, 0.0), (b, 0.35)):
@@ -168,18 +168,20 @@ def pep(sc, preview):
     for i, (x, y, sx, sz) in enumerate(((7, 5.5, 7, 1.0), (4.5, 8.5, 5, 1.6), (11, 3.0, 5, 1.2))):
         K.smoke_bank("PSmoke%d" % i, (x, y, sz * 0.9), (sx, 3.0, sz), emit=0.8, density=0.5)
     purple_back(a, b, (13, 9.5, 3.6), (4, 3, 0.6), 3400)
+    area("SwarmKey", (8, -6, 5.0), (12, 2, 0.8), 5200, (0.75, 0.4, 1.0), 12, 6)
+    area("SwarmRim", (14, 12, 3.0), (10, 3, 0.8), 3000, (1.0, 0.3, 0.1), 10, 3)
     area("Fire", (-8, 5, 2.4), (-1, 0, 0.6), 700, FIRE, 4, 3)
     area("Kick", (-1.0, -4.0, 0.9), (-1, 0, 0.7), 40, (1.0, 0.55, 0.3), 1.0)
     ash(a, b, n=120, box=(-8, 12, -2, 9, 0.1, 4), seed=4, drift=(-0.8, 0.2, 0.5), size=0.02, glow=3.0, step=4)
-    cam = Cam(lens=30, fstop=3.2)
+    cam = Cam(lens=21, fstop=5.0)
     w = [0.5, 2.55, 4.45, 5.85]
     f = [secs(x) for x in w]
     cam.shots([
-        (a, f[0], (-2.4, -7.4, 1.1), (1.4, 0.8, 0.8), (-2.0, -6.8, 1.05), (1.4, 0.8, 0.8)),
+        (a, f[0], (-3.6, -3.4, 1.0), (4.0, 3.5, 0.85), (-3.2, -3.1, 1.0), (4.0, 3.5, 0.85)),
         (f[0] + 1, f[1], (-0.1, -2.5, 0.86), (-1.3, -0.1, 0.72), (-0.35, -2.1, 0.84), (-1.3, -0.1, 0.72)),
         (f[1] + 1, f[2], (-1.7, -2.6, 0.86), (-2.6, 0.35, 0.72), (-1.95, -2.2, 0.84), (-2.6, 0.35, 0.72)),
         (f[2] + 1, f[3], (-0.1, -2.5, 0.86), (-1.3, -0.1, 0.72), (-0.3, -2.0, 0.83), (-1.3, -0.1, 0.72)),
-        (f[3] + 1, b, (-3.0, -7.2, 1.05), (1.2, 0.8, 0.8), (-2.6, -6.4, 1.0), (1.2, 0.8, 0.8)),
+        (f[3] + 1, b, (-4.2, -3.2, 0.95), (4.0, 3.5, 0.85), (-3.6, -2.9, 0.95), (4.0, 3.5, 0.85)),
     ])
     return (a, b)
 

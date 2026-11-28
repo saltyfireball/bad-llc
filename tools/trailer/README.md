@@ -61,4 +61,4 @@ Burnt Bundt), `shots30.py`, `edit30.py`, `../trailer_audio/{lines30.json,score30
 
 Intro: `intro-site` holds on the mirror still with "bad.llc" in the site's styling; `intro-lead` fades
 out into black for a longer pause before the trailer. The site plays `public/kit/v1/ident/ident-site-2.*`
-and the work page `public/work/cake-pop-demon-hunters/trailer-30s-v2.mp4` (intro-lead + trailer, 720p).
+and the work page `public/work/cake-pop-demon-hunters/trailer-30s-v3.mp4` (intro-lead + trailer, 720p).

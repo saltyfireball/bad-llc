@@ -71,8 +71,9 @@ def build():
     r0 = at("reveal")
     for i, m in enumerate((33, 40, 45)):
         MUSIC.add(S0.strings(m, 5.0, 0.2, 0.3, slow=0.9), r0 + 0.2, 1.0, (-0.4, 0.0, 0.4)[i])
-    MUSIC.add(S0.riser(4.6, 0.3, 150, 4500), r0 + 0.6, 1.0, 0)
-    HITS.add(S0.hit_small(0.55), r0 + 0.3, 1.0, 0)
+    MUSIC.add(S0.riser(2.4, 0.3, 150, 4500), r0 + 0.2, 1.0, 0)
+    HITS.add(S0.hit_small(0.55), r0 + 0.2, 1.0, 0)
+    HITS.add(S0.braam(1.6, 43.65, 0.8), r0 + 2.82, 1.0, 0)   # lands in the gap between the two narrator lines
     AMB.add(S0.wind(5.2, 0.25), r0, 1.0, 0.2)
     # --- 3 the pep talk: the music is gone. A tick of fire, nothing else -----------
     p0 = at("pep")
@@ -119,7 +120,7 @@ def build():
     AMB.add(S0.candle(T.DUR["stinger"], 0.05), st0, 1.0, 0)
 
 
-def gates(bus, hard=True):
+def gates(bus, lines_only=False):
     """The music stops dead: before each spoken line and wherever the bible says silence."""
     def gate(t_from, t_to, fade=0.012):
         i, j = int(t_from * SR), int(t_to * SR)
@@ -132,6 +133,12 @@ def gates(bus, hard=True):
             g[j:j + k] = np.linspace(0, 1, k)
         bus.l *= g
         bus.r *= g
+    # the bible's rule: music dead before every spoken line (0.3 s ahead), back after it
+    for shot, lid, off in T.VO:
+        t = at(shot, off)
+        gate(t - 0.3, t + T.line_dur(lid) + 0.05)
+    if lines_only:
+        return
     # scene 2 -> 3: the narrator ends, the world goes silent through the whole pep talk
     gate(at("reveal", T.DUR["reveal"]) - 0.02, at("m_hop") - 0.0)
     # the climax peak, then instant silence until the stinger's piano
@@ -149,7 +156,7 @@ def main():
         gates(bus)
     # the silence is real: the ambience and sirens stop with the music for the pep talk and the cut to black
     for bus in (AMB, SFX):
-        pass
+        gates(bus, lines_only=True)
     for bus, k in ((MUSIC, 0.7), (AMB, 0.5), (HITS, 0.4), (SFX, 0.3)):
         bus.l = (bus.l - k * lp(bus.l, 140, 2)).astype(np.float32)
         bus.r = (bus.r - k * lp(bus.r, 140, 2)).astype(np.float32)

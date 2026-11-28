@@ -10,7 +10,7 @@ FPS = 24
 # (name, seconds). "m_*" are the 1 s action-montage cuts; "t_*" are cards built in edit30.py.
 SEQ = [
     ("t_summer", 2.6),                    # 1 the hook: black, COMING SUMMER 2029
-    ("reveal", 5.2),                      # 2 burning city, push in on Sprinkles
+    ("reveal", 6.5),                      # 2 burning city, push in on Sprinkles
     ("pep", 6.2),                         # 3 the pep talk, music dead
     ("m_hop", 1.0), ("m_fork", 1.1), ("t_mercy", 0.6),
     ("m_slice", 1.1), ("m_hammer", 1.0), ("m_band", 1.2), ("t_crumbs", 0.6),
@@ -22,7 +22,7 @@ SEQ = [
 
 # (shot, line id, offset into the shot in seconds)
 VO = [
-    ("reveal", "n01", 0.3), ("reveal", "n02", 2.3),
+    ("reveal", "n01", 1.0), ("reveal", "n02", 3.4),
     ("pep", "s01", 0.5), ("pep", "v01", 2.7), ("pep", "s02", 4.5),
     ("stinger", "f01", 0.6), ("stinger", "s03", 2.7),
 ]
