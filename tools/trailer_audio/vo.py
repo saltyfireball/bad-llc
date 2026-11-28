@@ -10,7 +10,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIF = os.environ.get("ORPHEUS_URL", "http://192.168.1.128:8090")
 VOICES = {"narr": "leo", "vanilla": "tara", "velvet": "mia", "funfetti": "jess",
-          "crumb": "dan", "demon": "leo"}
+          "crumb": "dan", "demon": "leo", "sprinkles": "tara"}
+# CPDH_SET=30 selects the 30 s trailer's lines30.json / raw30 / vo30 (BAD-931)
+SET = os.environ.get("CPDH_SET", "")
 
 
 def tokens(line, speaker, seed):
@@ -53,12 +55,12 @@ def main():
     takes = int(sys.argv[sys.argv.index("--takes") + 1]) if "--takes" in sys.argv else 3
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
     from mlx_audio.tts.models.llama.llama import snac_model
-    os.makedirs(os.path.join(HERE, "raw"), exist_ok=True)
-    for ln in json.load(open(os.path.join(HERE, "lines.json"))):
+    os.makedirs(os.path.join(HERE, "raw" + SET), exist_ok=True)
+    for ln in json.load(open(os.path.join(HERE, "lines%s.json" % SET))):
         if only and ln["id"] not in only:
             continue
         for t in range(takes):
-            p = os.path.join(HERE, "raw", "%s_%d.wav" % (ln["id"], t))
+            p = os.path.join(HERE, "raw" + SET, "%s_%d.wav" % (ln["id"], t))
             if os.path.exists(p):
                 continue
             a = decode(tokens(ln["text"], VOICES[ln["who"]], 1000 * t + hash(ln["id"]) % 997), snac_model)

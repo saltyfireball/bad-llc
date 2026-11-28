@@ -44,3 +44,21 @@ first) and mlx-audio for SNAC. The dressed lines in `trailer_audio/vo/` are kept
 the cut can be rebuilt without it.
 
 Frames, videos and `raw/` takes are not committed.
+
+## The 30 s cut (BAD-931)
+
+A darker ~33 s trailer from `BIBLE.md` (John's production bible), plus a reworked intro. The 2:04 cut
+above is kept untouched. Files: `timeline30.py`, `chars30.py` (Sprinkles, Velvet, Funfetti, Sourdough Boys,
+Burnt Bundt), `shots30.py`, `edit30.py`, `../trailer_audio/{lines30.json,score30.py,mix30.py,vo30/}`,
+`../ident/intro.py`.
+
+    export CPDH_FRAMES=~/.local/share/cpdh-trailer/frames30
+    tools/trailer/kr.sh reveal,pep,m_hop,m_fork,m_slice,m_hammer,m_band,m_sword,climax,title,stinger   # on kif
+    CPDH_SET=30 python tools/trailer_audio/vo.py && CPDH_SET=30 python tools/trailer_audio/vo_post.py  # needs kif Orpheus
+    python tools/trailer_audio/score30.py score30.wav && python tools/trailer_audio/mix30.py score30.wav mix30.wav
+    python tools/ident/intro.py --frames IDENT_FRAMES --sting sting.wav --out OUT      # intro-site.mp4, intro-lead.mp4
+    python tools/trailer/edit30.py mix30.wav trailer30.mp4 --intro OUT/intro-lead.mp4 --full full-cut.mp4
+
+Intro: `intro-site` holds on the mirror still with "bad.llc" in the site's styling; `intro-lead` fades
+out into black for a longer pause before the trailer. The site plays `public/kit/v1/ident/ident-site-2.*`
+and the work page `public/work/cake-pop-demon-hunters/trailer-30s-v2.mp4` (intro-lead + trailer, 720p).
