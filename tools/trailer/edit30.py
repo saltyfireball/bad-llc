@@ -46,6 +46,11 @@ def card_summer(work):
         im = Image.new("RGB", (W, H), (0, 0, 0))
         lay = Image.new("RGB", (W, H), (0, 0, 0))
         E.spaced(ImageDraw.Draw(lay), ((W - w) / 2, H / 2 - 44), txt, fnt, (int(240 * a), int(240 * a), int(240 * a)), track)
+        if t > 1.6:        # the parody's footnote lands
+            b2 = min(1.0, (t - 1.6) / 0.15)
+            sub = ImageFont.truetype(COPPER, 30)
+            sw = E.text_width(dm, "DESSERT SOLD SEPARATELY", sub, 10)
+            E.spaced(ImageDraw.Draw(lay), ((W - sw) / 2, H / 2 + 70), "DESSERT SOLD SEPARATELY", sub, (int(170 * b2), int(165 * b2), int(155 * b2)), 10)
         if sc != 1.0:
             lay = lay.resize((int(W * sc), int(H * sc)), Image.LANCZOS)
             lay = lay.crop(((lay.width - W) // 2, (lay.height - H) // 2, (lay.width - W) // 2 + W, (lay.height - H) // 2 + H))

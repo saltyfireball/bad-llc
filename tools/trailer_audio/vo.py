@@ -18,7 +18,7 @@ SET = os.environ.get("CPDH_SET", "")
 def tokens(line, speaker, seed):
     body = {"prompt": [128259, 128000, "%s: %s" % (speaker, line), 128009, 128260],
             "n_predict": 2000, "stream": True, "return_tokens": True, "cache_prompt": False,
-            "temperature": 0.6, "top_p": 0.8, "top_k": 0, "min_p": 0, "repeat_penalty": 1.3,
+            "temperature": float(os.environ.get("CPDH_TEMP", "0.6")), "top_p": 0.8, "top_k": 0, "min_p": 0, "repeat_penalty": 1.3,
             "repeat_last_n": 20, "seed": seed}
     req = urllib.request.Request(KIF + "/completion", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})

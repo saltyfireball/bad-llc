@@ -122,64 +122,88 @@ def purple_back(a, b, pos=(12, 10, 3.5), tgt=(3, 2, 0.6), energy=2600):
 
 @shot("reveal")
 def reveal(sc, preview):
-    """0:03 a burning city in silhouette, a slow push in on Sprinkles' dead-serious face."""
+    """0:03 straight: a burning city in silhouette, a slow push in on Sprinkles' dead-serious face.
+    Silly: on 'sweet enough to stop it' a single sprinkle drops off her, tink."""
     a, b = 1, T.frames("reveal")
-    look(a, b, preview, haze=0.008, world=(0.004, 0.0015, 0.0015), glare=0.7, exposure=-1.1)
+    look(a, b, preview, haze=0.008, world=(0.004, 0.0015, 0.0015), glare=0.7, exposure=-1.0)
     C.sky((1.0, 0.16, 0.03), (0.003, 0.002, 0.003), 0.7, 0.5)
     C.floor(300, (0.006, 0.005, 0.005), 0.92)
     C.backdrop(150, width=800, height=170, strength=1.5, falloff=0.3)
     C.skyline(3, 70, 45, 220, 60, 12, flick=(a, b), hmax=30)
     p = hero("sprinkles", 0.0, 0.0, a=a, b=b, seed=2, breathe=True)
-    blink(p, secs(3.0))
+    blink(p, secs(3.9))
+    sc.frame_set(a)
+    shed(p, sc, [secs(5.2)], per=1, fall_frames=24, seed=3)
     area("Horizon", (-4, 18, 3.0), (0, 0, 0.7), 320, FIRE, 16, 5)
     area("RimL", (-3.5, 3.0, 1.8), (0, 0, 0.7), 300, (1.0, 0.3, 0.07), 1.5, 3.0)
     area("RimR", (3.5, 3.5, 2.0), (0, 0, 0.7), 260, (1.0, 0.18, 0.04), 1.5, 3.0)
     area("Face", (-1.2, -3.5, 1.0), (0, 0, 0.7), 80, (1.0, 0.6, 0.35), 1.0)
     ash(a, b, n=300, box=(-9, 9, -3, 8, 0.0, 4.5), seed=2, drift=(-7.0, 0.5, 0.4), size=0.03, glow=3.0, step=3)
     cam = Cam(lens=40, fstop=2.2)
-    cam.move([(a, (1.2, -6.5, 0.9), (0, 0, 1.0)), (b, (0.12, -1.55, 0.7), (0, 0, 0.7))])
+    cam.move([(a, (1.6, -7.0, 0.8), (0, 0, 1.0)), (b, (0.0, -1.45, 0.72), (0, 0, 0.72))])
     return (a, b)
 
 
 # ------------------------------------------------------------ 3. the pep talk
 
+def window_wall(x=-9.0, y=0.5, strength=2.2):
+    """A tall window onto the burning city on the -X side, for the singles (heroes face +X, camera sees it behind them)."""
+    win = C.backdrop(9.2, width=14.0, height=6.0, horizon=(1.0, 0.2, 0.035), strength=strength, falloff=0.8)
+    win.rotation_euler = (math.pi / 2, 0, math.pi / 2)
+    win.location = (x, y, 3.0)
+    r = random.Random(4)
+    dark = mat("Tower", (0.004, 0.004, 0.005), 0.5)
+    for i in range(18):
+        w, h = r.uniform(0.6, 1.6), r.uniform(1.0, 4.5)
+        prim("cube", "Tower", (x + 0.1, y - 6.5 + i * 0.75, 0.2 + h / 2), (0.06, w / 2, h / 2), dark, smooth=False)
+    return win
+
+
 @shot("pep")
 def pep(sc, preview):
-    """0:08 three heroes dead still facing a swarm of burnt pastries. Music is gone."""
+    """0:08 straight: three heroes dead still facing a swarm of burnt pastries; music gone.
+    Silly: the swarm's leader tips over on his own."""
     a, b = 1, T.frames("pep")
-    look(a, b, preview, haze=0.01, world=(0.0015, 0.001, 0.003))
-    kitchen(a, b, wx=-5.0)
-    yaw = 0.95
-    sp = hero("sprinkles", -1.3, -0.1, yaw, a, b, 2, breathe=True)
-    ve = hero("velvet", -2.6, 0.35, yaw, a, b, 3, breathe=True)
-    fu = hero("funfetti", 0.1, 0.35, yaw, a, b, 4, breathe=True)
+    look(a, b, preview, haze=0.01, world=(0.0015, 0.001, 0.003), exposure=-0.4)
+    kitchen(a, b, wx=-5.0, window=False)
+    window_wall()
+    yaw = math.pi / 2
+    sp = hero("sprinkles", -1.0, 0.0, yaw, a, b, 2, breathe=True)
+    ve = hero("velvet", -1.0, -1.35, yaw, a, b, 3, breathe=True)
+    fu = hero("funfetti", -1.0, 1.35, yaw, a, b, 4, breathe=True)
     for p in (sp, ve, fu):
         eyes_state(p, a, 1.0)
     candle_flicker(fu, a, b)
-    blink(sp, secs(2.6)); blink(fu, secs(3.4)); blink(ve, secs(5.0))
+    blink(sp, secs(2.9)); blink(fu, secs(4.2)); blink(ve, secs(5.6))
     talk_lines("pep", {"s01": sp, "v01": ve, "s02": sp})
-    sw = pastries(52, 2.8, 10.0, 0.2, 6.0, -1.05, seed=5, scale=1.3)
-    # the swarm shuffles forward a hair over the scene
-    for i, r_ in enumerate(sw):
-        for f, d in ((a, 0.0), (b, 0.35)):
-            r_.location.x = r_.location.x if f == a else r_.location.x - d
-            r_.keyframe_insert("location", frame=f)
-        lin(r_)
-    for i, (x, y, sx, sz) in enumerate(((7, 5.5, 7, 1.0), (4.5, 8.5, 5, 1.6), (11, 3.0, 5, 1.2))):
+    sw = pastries(1300, 3.2, 15.0, -3.5, 8.5, -math.pi / 2, seed=5, scale=1.2)
+    # the leader: a big burnt baguette out front that tips over by itself
+    ld = K.make_baguette("Leader", (4.2, -0.2, 0.0), yaw=-math.pi / 2, scale=1.5, burnt=True, glow=(0.7, 0.2, 1.0), seed=1)
+    tip = secs(6.22)
+    for f, ry in ((a, 0.0), (tip, 0.0), (tip + 5, 0.12), (tip + 16, 0.9), (tip + 20, 1.5), (tip + 22, 1.45), (tip + 24, 1.5)):
+        ld.rotation_euler = (0, ry, -math.pi / 2)
+        ld.keyframe_insert("rotation_euler", frame=f)
+    ld.location = (4.2, -0.2, 0.0)
+    for f, z in ((tip + 18, 0.0), (tip + 20, 0.05)):
+        ld.location.z = z
+        ld.keyframe_insert("location", frame=f)
+    for i, (x, y, sx, sz) in enumerate(((8, 5.5, 7, 1.0), (7, 8.5, 5, 1.6), (11, 3.0, 5, 1.2))):
         K.smoke_bank("PSmoke%d" % i, (x, y, sz * 0.9), (sx, 3.0, sz), emit=0.8, density=0.5)
-    purple_back(a, b, (13, 9.5, 3.6), (4, 3, 0.6), 3400)
-    area("Fire", (-8, 5, 2.4), (-1, 0, 0.6), 700, FIRE, 4, 3)
-    area("Kick", (-1.0, -4.0, 0.9), (-1, 0, 0.7), 40, (1.0, 0.55, 0.3), 1.0)
-    ash(a, b, n=120, box=(-8, 12, -2, 9, 0.1, 4), seed=4, drift=(-0.8, 0.2, 0.5), size=0.02, glow=3.0, step=4)
-    cam = Cam(lens=30, fstop=3.2)
-    w = [0.5, 2.55, 4.45, 5.85]
-    f = [secs(x) for x in w]
+    purple_back(a, b, (14, 9.5, 3.6), (6, 3, 0.6), 3400)
+    area("SwarmKey", (8, -6, 5.0), (10, 2, 0.8), 5200, (0.75, 0.4, 1.0), 12, 6)
+    area("SwarmRim", (16, 12, 3.0), (10, 2, 0.8), 3000, (1.0, 0.3, 0.1), 10, 3)
+    # the heroes: orange fire from the window behind them, a warm key from the camera side
+    area("Fire", (-8, 0.0, 2.4), (-1, 0, 0.7), 900, FIRE, 5, 4)
+    area("Key", (2.0, -2.0, 1.6), (-1, 0, 0.7), 70, (1.0, 0.6, 0.32), 1.5)
+    ash(a, b, n=120, box=(-8, 12, -4, 9, 0.1, 4), seed=4, drift=(0.8, 0.2, 0.5), size=0.02, glow=3.0, step=4)
+    cam = Cam(lens=34, fstop=4.0)
+    c1, c2, c3, c4 = [secs(x) for x in T.PEP_CUTS]
     cam.shots([
-        (a, f[0], (-2.4, -7.4, 1.1), (1.4, 0.8, 0.8), (-2.0, -6.8, 1.05), (1.4, 0.8, 0.8)),
-        (f[0] + 1, f[1], (-0.1, -2.5, 0.86), (-1.3, -0.1, 0.72), (-0.35, -2.1, 0.84), (-1.3, -0.1, 0.72)),
-        (f[1] + 1, f[2], (-1.7, -2.6, 0.86), (-2.6, 0.35, 0.72), (-1.95, -2.2, 0.84), (-2.6, 0.35, 0.72)),
-        (f[2] + 1, f[3], (-0.1, -2.5, 0.86), (-1.3, -0.1, 0.72), (-0.3, -2.0, 0.83), (-1.3, -0.1, 0.72)),
-        (f[3] + 1, b, (-3.0, -7.2, 1.05), (1.2, 0.8, 0.8), (-2.6, -6.4, 1.0), (1.2, 0.8, 0.8)),
+        (a, c1, (-4.6, -3.4, 0.95), (3.0, 0.5, 0.75), (-4.2, -3.2, 0.95), (3.0, 0.5, 0.75)),                  # wide, silent
+        (c1 + 1, c2, (1.1, -0.9, 0.78), (-1.0, 0.0, 0.62), (0.9, -0.8, 0.78), (-1.0, 0.0, 0.62)),            # Sprinkles
+        (c2 + 1, c3, (1.1, -2.25, 0.78), (-1.0, -1.35, 0.62), (0.9, -2.15, 0.78), (-1.0, -1.35, 0.62)),        # Velvet
+        (c3 + 1, c4, (-2.8, 1.6, 0.55), (4.2, -0.2, 0.8), (-2.5, 1.5, 0.55), (4.2, -0.2, 0.8)),               # the beat: the leader
+        (c4 + 1, b, (1.1, -0.9, 0.78), (-1.0, 0.0, 0.62), (0.9, -0.8, 0.78), (-1.0, 0.0, 0.62)),              # Sprinkles
     ])
     return (a, b)
 
@@ -187,29 +211,35 @@ def pep(sc, preview):
 # ------------------------------------------------------------ 4. the action montage
 
 def _mont(a, b, preview, wx=-4.0, expo=EXPO, edge=24.0):
-    look(a, b, preview, haze=0.009, exposure=expo)
+    look(a, b, preview, haze=0.009, exposure=-0.5)
     kitchen(a, b, wx=wx, edge_x=edge)
+
+
+def mont_lights(strong=1.0):
+    """Motivated light: the burning window behind (rim), a warm under-cabinet strip over the counter (key), neon purple kick."""
+    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 700 * strong, FIRE, 4, 3)
+    area("RimB", (2, 7.5, 1.8), (0, 0, 0.6), 650 * strong, (1.0, 0.25, 0.06), 4, 2)
+    area("UnderCab", (-1.5, -1.5, 2.4), (0, 0, 0.5), 160 * strong, (1.0, 0.62, 0.32), 3.0, 0.6)
+    area("Kick", (3, -3, 0.5), (0, 0, 0.5), 60 * strong, (0.7, 0.3, 1.0), 2)
 
 
 @shot("m_hop")
 def m_hop(sc, preview):
-    """The trio stick-hops stiffly across the counter."""
+    """The trio stick-hops in perfect, stiff unison across the counter. Silly: one sprinkle falls off, boing, boing, boing."""
     a, b = 1, T.frames("m_hop")
     _mont(a, b, preview, wx=-1.0)
     ps = []
-    for who, x, y, sd in (("velvet", -1.7, 0.7, 3), ("sprinkles", -0.6, -0.2, 2), ("funfetti", 0.5, 0.7, 4)):
+    for who, x, y, sd in (("velvet", -1.1, 0.5, 3), ("sprinkles", -0.5, 0.0, 2), ("funfetti", 0.1, 0.5, 4)):
         p = hero(who, x, y, 0.0, a, b, sd)
         eyes_state(p, a, 1.0)
-        hop(p, a, [(x + 1.3, y), (x + 2.6, y)], air=6, rest=2, height=0.28, lean=0.05)
+        hop(p, a, [(x + 0.8, y), (x + 1.6, y)], air=5, rest=1, height=0.22, lean=0.0)
         ps.append(p)
     candle_flicker(ps[2], a, b)
     sc.frame_set(a)
-    shed(ps[1], sc, [secs(0.4), secs(0.7)], per=4, fall_frames=18, seed=3)
-    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 650, FIRE, 4, 3)
-    area("RimB", (2, 7.5, 1.6), (0, 0, 0.6), 700, (1.0, 0.25, 0.06), 4, 2)
-    area("Kick", (0, -4, 0.7), (0, 0, 0.5), 14, (1.0, 0.5, 0.3), 1.0)
-    cam = Cam(lens=40, fstop=2.6)
-    cam.move([(a, (-2.4, -4.0, 0.25), (0.2, 0, 0.62)), (b, (0.3, -4.0, 0.28), (1.8, 0, 0.62))])
+    shed(ps[1], sc, [secs(0.5)], per=1, fall_frames=16, seed=3)
+    mont_lights()
+    cam = Cam(lens=42, fstop=3.2)
+    cam.move([(a, (-0.6, -3.1, 0.38), (0.0, 0, 0.62)), (b, (0.4, -3.1, 0.4), (0.9, 0, 0.62))])
     return (a, b)
 
 
@@ -227,193 +257,186 @@ def _fork(x, z, tilt=0.0):
 
 @shot("m_fork")
 def m_fork(sc, preview):
-    """A giant fork stabs down where Sprinkles was; she hops aside, unbothered."""
+    """A giant fork stabs down where Sprinkles was; she hops aside, unbothered. Silly: the fork wobbles, boiiing."""
     a, b = 1, T.frames("m_fork")
     _mont(a, b, preview, wx=-1.0)
-    p = hero("sprinkles", 0.0, 0.2, 0.0, a, b, 2)
+    p = hero("sprinkles", 0.2, 0.2, 0.0, a, b, 2)
     eyes_state(p, a, 1.0)
-    hop(p, secs(0.2), [(-1.5, 0.2)], air=7, rest=3, height=0.35)
-    fk = _fork(0.0, 7.0)
-    fk.location = (0.1, 0.2, 7.0)
-    for f, z in ((a, 7.0), (secs(0.28), 6.6), (secs(0.5), 0.0), (secs(0.54), -0.05), (b, -0.05)):
+    hop(p, secs(0.1), [(-0.5, 0.2)], air=5, rest=1, height=0.3)
+    fk = _fork(0.2, 7.0)
+    st = secs(0.34)
+    for f, z in ((a, 7.0), (secs(0.18), 6.6), (st, 0.0)):
         fk.location.z = z
         fk.keyframe_insert("location", frame=f)
     lin(fk)
-    # the stab: a flash of sparks
-    FX.embers(secs(0.5), Vector((0.1, 0.0, 0.1)), 26, 1.5, seed=3, life=26)
-    L = point("Spark", (0.1, -1.0, 0.8), 0.0, (1.0, 0.55, 0.2), radius=0.2, shadow=False)
-    for f, e in ((a, 0), (secs(0.5), 0), (secs(0.5) + 1, 900), (secs(0.5) + 8, 0)):
+    # it sticks: the handle wobbles and settles
+    for k in range(10):
+        fk.rotation_euler[1] = 0.12 * math.exp(-k * 0.28) * math.cos(k * 1.9)
+        fk.keyframe_insert("rotation_euler", frame=st + 1 + k * 2)
+    FX.embers(st, Vector((0.2, 0.0, 0.1)), 20, 1.2, seed=3, life=22)
+    L = point("Spark", (0.2, -1.0, 0.8), 0.0, (1.0, 0.55, 0.2), radius=0.2, shadow=False)
+    for f, e in ((a, 0), (st, 0), (st + 1, 900), (st + 7, 0)):
         L.data.energy = e
         L.data.keyframe_insert("energy", frame=f)
-    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 650, FIRE, 4, 3)
-    area("RimB", (2, 7.5, 1.6), (0, 0, 0.6), 600, (1.0, 0.25, 0.06), 4, 2)
-    area("Top", (0, 1.5, 6), (0, 0.2, 0.5), 160, (0.9, 0.9, 1.0), 2)
-    cam = Cam(lens=26, fstop=3.5)
-    cam.move([(a, (-0.8, -4.2, 0.9), (-0.2, 0.2, 1.4)), (b, (-0.6, -3.8, 0.85), (-0.3, 0.2, 1.2))])
-    FX.shake(cam, secs(0.5), secs(0.5) + 12, 0.12, seed=2)
+    mont_lights()
+    cam = Cam(lens=30, fstop=3.5)
+    cam.move([(a, (-0.1, -3.4, 0.7), (0.0, 0.2, 1.0)), (b, (0.0, -3.3, 0.7), (0.0, 0.2, 0.95))])
+    FX.shake(cam, st, st + 10, 0.1, seed=2)
     return (a, b)
 
 
 @shot("m_slice")
 def m_slice(sc, preview):
-    """Velvet, deadpan, slices a marshmallow with her Pocky katanas."""
+    """Velvet, deadpan, slices a marshmallow with a Pocky katana. Silly: the cut half just stays on, then slides off, squeak."""
     a, b = 1, T.frames("m_slice")
     _mont(a, b, preview, wx=-1.0)
-    p = hero("velvet", -2.3, 0.0, 0.0, a, b, 3)
+    p = hero("velvet", -1.2, 0.0, 0.0, a, b, 3)
     eyes_state(p, a, 1.0)
-    marsh = mat("Marsh", (0.42, 0.4, 0.38), 0.6, sss=0.2, bump=0.15, bump_scale=80)
-    cut_z = 1.0
-    low = prim("cyl", "MarshLow", (0.5, 0.0, cut_z / 2), (0.5, 0.5, cut_z / 2), marsh, seg=32)
-    top = prim("cyl", "MarshTop", (0.5, 0.0, cut_z + 0.2), (0.5, 0.5, 0.2), marsh, seg=32)
-    tf = secs(0.52)
-    for f, loc, rz in ((a, (0.5, 0, cut_z + 0.2), 0.0), (tf, (0.5, 0, cut_z + 0.2), 0.0), (tf + 7, (0.95, -0.2, cut_z + 0.0), 0.3),
-                       (tf + 14, (1.5, -0.45, cut_z - 0.4), 0.55)):
+    marsh = mat("Marsh", (0.22, 0.2, 0.19), 0.6, sss=0.2, bump=0.15, bump_scale=80)
+    cut_z = 0.62
+    prim("cyl", "MarshLow", (0.45, 0.0, cut_z / 2), (0.42, 0.42, cut_z / 2), marsh, seg=32)
+    top = prim("cyl", "MarshTop", (0.45, 0.0, cut_z + 0.25), (0.42, 0.42, 0.25), marsh, seg=32)
+    tf = secs(0.4)
+    for f, loc, rz in ((a, (0.45, 0, cut_z + 0.25), 0.0), (tf + 4, (0.45, 0, cut_z + 0.25), 0.0), (tf + 10, (0.55, 0, cut_z + 0.23), 0.04),
+                       (tf + 15, (0.8, -0.1, cut_z + 0.05), 0.5), (b, (1.2, -0.2, 0.1), 1.2)):
         top.location = loc
         top.rotation_euler[1] = rz
         top.keyframe_insert("location", frame=f)
         top.keyframe_insert("rotation_euler", frame=f)
     lin(top)
-    # a big hop in from the left, katana (right hand side) swings through at the top of the arc
-    end = hop(p, a, [(-0.55, 0.0)], air=12, rest=3, height=0.3)
+    hop(p, a, [(-0.45, 0.0)], air=5, rest=1, height=0.22)
     kat = p.weapons[1]
-    for f, v in ((a, 0.6), (tf - 6, 0.6), (tf - 1, 1.55), (tf + 5, 1.55), (tf + 12, 0.6)):
+    for f, v in ((a, 0.75), (tf - 5, 0.75), (tf, 1.55), (tf + 5, 1.55), (b, 0.75)):
         kat.rotation_euler[1] = v
         kat.keyframe_insert("rotation_euler", frame=f)
-    kat2 = p.weapons[0]
-    for f, v in ((a, -0.6), (tf - 6, -0.6), (tf - 1, -1.4), (tf + 5, -1.4), (tf + 12, -0.6)):
-        kat2.rotation_euler[1] = v
-        kat2.keyframe_insert("rotation_euler", frame=f)
-    # a glint along the cut
     L = point("Glint", (0.0, -0.9, cut_z), 0.0, (1.0, 0.85, 0.7), radius=0.1, shadow=False)
     for f, e in ((tf - 2, 0), (tf, 700), (tf + 5, 0)):
         L.data.energy = e
         L.data.keyframe_insert("energy", frame=f)
-    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 650, FIRE, 4, 3)
-    area("RimB", (2, 7.5, 1.8), (0, 0, 0.6), 600, (1.0, 0.25, 0.06), 4, 2)
-    area("Kick", (-1.5, -4, 1.0), (0, 0, 0.6), 18, (1.0, 0.5, 0.3), 1.0)
-    cam = Cam(lens=34, fstop=2.8)
-    cam.move([(a, (-1.2, -4.0, 0.6), (-0.7, 0, 0.9)), (b, (-0.7, -3.5, 0.7), (0.0, 0, 0.9))])
+    mont_lights()
+    cam = Cam(lens=36, fstop=3.0)
+    cam.move([(a, (-0.3, -3.3, 0.55), (-0.1, 0, 0.62)), (b, (0.1, -3.0, 0.58), (0.2, 0, 0.62))])
     return (a, b)
 
 
 @shot("m_hammer")
 def m_hammer(sc, preview):
-    """Funfetti brings her lollipop hammer down on a burnt croissant."""
+    """Funfetti brings her lollipop hammer down on a burnt croissant. Silly: it goes flat like a cartoon, BONK."""
     a, b = 1, T.frames("m_hammer")
     _mont(a, b, preview, wx=-1.0)
-    p = hero("funfetti", -1.6, 0.0, 0.0, a, b, 4)
+    p = hero("funfetti", -1.1, 0.0, 0.0, a, b, 4)
     eyes_state(p, a, 1.0)
     candle_flicker(p, a, b)
-    hop(p, a, [(-0.6, 0.0)], air=6, rest=2, height=0.25)
+    hop(p, a, [(-0.4, 0.0)], air=5, rest=1, height=0.22)
     hit = secs(0.46)
     w = p.weapons[0]
-    for f, v in ((a, -0.5), (hit - 8, -1.0), (hit, 2.25), (hit + 3, 2.2), (b, 1.6)):
+    for f, v in ((a, -0.4), (hit - 8, -1.1), (hit, 2.2), (hit + 3, 2.15), (b, 1.7)):
         w.rotation_euler[1] = v
         w.keyframe_insert("rotation_euler", frame=f)
-    cr = K.make_croissant("Enemy", (0.2, 0.0, 0.0), yaw=0.0, scale=1.0, burnt=True, glow=(0.7, 0.2, 1.0), seed=2)
-    # it is smashed flat and gone
-    for f, s in ((a, (1, 1, 1)), (hit - 1, (1, 1, 1)), (hit + 1, (1.5, 1.3, 0.2)), (hit + 2, (0.001, 0.001, 0.001))):
-        cr.scale = s
+    cr = K.make_croissant("Enemy", (0.35, 0.0, 0.0), yaw=0.0, scale=1.0, burnt=True, glow=(0.7, 0.2, 1.0), seed=2)
+    for f, s_ in ((a, (1, 1, 1)), (hit - 1, (1, 1, 1)), (hit + 1, (1.7, 1.2, 0.12)), (hit + 9, (1.7, 1.2, 0.12)), (hit + 11, (0.001, 0.001, 0.001))):
+        cr.scale = s_
         cr.keyframe_insert("scale", frame=f)
     crumb = mat("Crumbs", (0.07, 0.035, 0.015), 0.8)
     r = random.Random(9)
     for i in range(46):
         sz = r.uniform(0.012, 0.04)
-        o = prim("sphere", "Crumb%d" % i, (0.2, 0.0, 0.1), (0.001,) * 3, crumb, seg=6)
+        o = prim("sphere", "Crumb%d" % i, (0.35, 0.0, 0.1), (0.001,) * 3, crumb, seg=6)
         v = Vector((r.uniform(-1.5, 2.5), r.uniform(-1.4, 0.4), r.uniform(1.0, 3.2)))
         for k in range(0, 18, 2):
             t = k / FPS
-            pos = Vector((0.2, 0.0, 0.15)) + v * t + Vector((0, 0, -4.9 * t * t))
+            pos = Vector((0.35, 0.0, 0.15)) + v * t + Vector((0, 0, -4.9 * t * t))
             pos.z = max(pos.z, sz)
             o.location = pos
             o.scale = (sz,) * 3 if k else (0.001,) * 3
             for prop in ("location", "scale"):
                 o.keyframe_insert(prop, frame=hit + 1 + k)
         lin(o)
-    L = point("Smash", (0.0, -1.0, 0.7), 0.0, (1.0, 0.6, 0.3), radius=0.2, shadow=False)
+    L = point("Smash", (0.2, -1.0, 0.7), 0.0, (1.0, 0.6, 0.3), radius=0.2, shadow=False)
     for f, e in ((a, 0), (hit, 0), (hit + 1, 1200), (hit + 7, 0)):
         L.data.energy = e
         L.data.keyframe_insert("energy", frame=f)
-    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 650, FIRE, 4, 3)
-    area("RimB", (2, 7.5, 1.8), (0, 0, 0.6), 600, PURPLE, 4, 2)
-    area("Kick", (-1.5, -4, 1.0), (0, 0, 0.6), 18, (1.0, 0.5, 0.3), 1.0)
-    cam = Cam(lens=30, fstop=2.8)
-    cam.move([(a, (0.4, -3.8, 0.45), (-0.5, 0, 0.7)), (b, (0.15, -3.4, 0.5), (-0.2, 0, 0.7))])
+    mont_lights()
+    cam = Cam(lens=34, fstop=3.0)
+    cam.move([(a, (0.5, -3.3, 0.5), (-0.3, 0, 0.65)), (b, (0.35, -3.0, 0.5), (-0.1, 0, 0.65))])
     FX.shake(cam, hit, hit + 10, 0.1, seed=4)
     return (a, b)
 
 
 @shot("m_band")
 def m_band(sc, preview):
-    """The Sourdough Boys slide into a silent boy-band pose in purple smoke."""
+    """The Sourdough Boys slide into a silent boy-band pose in purple smoke. Silly: one baguette leans too far and tips over."""
     a, b = 1, T.frames("m_band")
     look(a, b, preview, haze=0.014, world=(0.002, 0.0008, 0.004), exposure=-0.45)
     kitchen(a, b, wx=-3.0, window=False)
     cols = (0.7, 0.2, 1.0)
     crew = (
-        ("Bag1", "b", -2.2, 1.6, 0.5, 0.25, 1.0),
-        ("Cro1", "c", -1.1, 0.6, 0.3, 0.1, 1.0),
+        ("Bag1", "b", -2.0, 1.4, 0.5, 0.25, 1.0),
+        ("Cro1", "c", -1.0, 0.5, 0.3, 0.1, 1.0),
         ("Bag2", "b", 0.0, 0.0, 0.0, 0.0, 1.25),
-        ("Cro2", "c", 1.1, 0.6, -0.3, -0.1, 1.0),
-        ("Bag3", "b", 2.2, 1.6, -0.5, -0.25, 1.0),
+        ("Cro2", "c", 1.0, 0.5, -0.3, -0.1, 1.0),
+        ("Bag3", "b", 2.0, 1.4, -0.5, -0.25, 1.0),
     )
-    snap = secs(0.45)
+    snap = secs(0.4)
     for nm, kind, x, y, yaw, lean, sc_ in crew:
         mk = K.make_baguette if kind == "b" else K.make_croissant
-        o = mk(nm, (x * 3.0, y, 0.0), yaw=yaw * 0.0, scale=sc_, burnt=(nm == "Bag3" or nm == "Cro2"), glow=cols, seed=hash(nm) % 9)
-        o.location = (x * 3.0 if True else x, y, 0.0)
-        for f, lx in ((a, x * 3.0), (snap, x * 1.0), (b, x * 1.0 + 0.03 * x)):
-            o.location.x = lx
+        o = mk(nm, (x * 3.0, y, 0.0), yaw=0.0, scale=sc_, burnt=(nm in ("Bag3", "Cro2")), glow=cols, seed=hash(nm) % 9)
+        for f, lx in ((a, x * 3.0), (snap, x * 0.8), (b, x * 0.8 + 0.03 * x)):
+            o.location = (lx, y, 0.0)
             o.keyframe_insert("location", frame=f)
-        for f, rz, ry in ((a, 0.0, 0.0), (snap - 3, 0.0, 0.0), (snap, yaw, lean), (b, yaw * 1.05, lean * 1.1)):
+        keys = [(a, 0.0, 0.0), (snap - 3, 0.0, 0.0), (snap, yaw, lean), (secs(0.75), yaw, lean)]
+        if nm == "Bag3":      # leans too far into the pose
+            keys += [(secs(0.75) + 6, yaw, lean + 0.5), (b, yaw, 1.45)]
+        else:
+            keys += [(b, yaw * 1.05, lean * 1.1)]
+        for f, rz, ry in keys:
             o.rotation_euler = (0, ry, rz)
             o.keyframe_insert("rotation_euler", frame=f)
     for i, (x, y, sx, sz) in enumerate(((-3, 3.5, 6, 1.0), (3, 4, 6, 1.4), (0, 1.0, 9, 0.5), (0, 6.5, 12, 2.0))):
-        K.smoke_bank("BSmoke%d" % i, (x, y, sz * 0.8), (sx, 2.6, sz), emit=0.3, density=0.6)
+        K.smoke_bank("BSmoke%d" % i, (x, y, sz * 0.8), (sx, 2.6, sz), emit=0.5, density=0.6)
     for i, x in enumerate((-4.0, 0.0, 4.0)):
         spot("Neon%d" % i, (x, 6.0, 3.2), (x * 0.3, 0.5, 0.6), 3500, PURPLE if i != 1 else (1.0, 0.2, 0.6), 34, 0.5, 0.2)
     area("Top", (0, -1.5, 3.2), (0, 0.5, 0.8), 38, (0.6, 0.4, 1.0), 2)
-    # a strobe on the snap
     L = point("Flash", (0, -2.5, 1.5), 0.0, (0.9, 0.5, 1.0), radius=0.4, shadow=False)
     for f, e in ((a, 0), (snap - 1, 0), (snap, 4000), (snap + 3, 0)):
         L.data.energy = e
         L.data.keyframe_insert("energy", frame=f)
-    cam = Cam(lens=40, fstop=2.8)
+    cam = Cam(lens=40, fstop=3.0)
     cam.move([(a, (0.0, -6.0, 0.4), (0, 0.5, 0.95)), (b, (0.0, -4.7, 0.45), (0, 0.5, 1.0))])
     return (a, b)
 
 
 @shot("m_sword")
 def m_sword(sc, preview):
-    """Sprinkles' toothpick broadsword cuts a baguette in half."""
+    """Sprinkles' toothpick broadsword cuts a baguette in half. Silly: the top half lands upright and keeps posing."""
     a, b = 1, T.frames("m_sword")
     _mont(a, b, preview, wx=-1.0)
-    p = hero("sprinkles", -1.9, 0.0, 0.0, a, b, 2)
+    p = hero("sprinkles", -1.4, 0.0, 0.0, a, b, 2)
     eyes_state(p, a, 1.0)
-    hit = secs(0.4)
-    hop(p, a, [(-0.9, 0.0)], air=6, rest=2, height=0.3)
+    hit = secs(0.36)
+    hop(p, a, [(-0.55, 0.0)], air=5, rest=1, height=0.22)
     w = p.weapons[0]
-    for f, v in ((a, 0.55), (hit - 5, -0.5), (hit, 1.7), (b, 1.3)):
+    for f, v in ((a, 0.5), (hit - 5, -0.45), (hit, 1.7), (b, 1.3)):
         w.rotation_euler[1] = v
         w.keyframe_insert("rotation_euler", frame=f)
-    crust = mat("EBurnt", (0.045, 0.022, 0.013), 0.7, bump=0.5, bump_scale=40)
-    lo = prim("sphere", "BagLow", (0.1, 0.0, 0.38), (0.085, 0.085, 0.38), crust, seg=20)
-    hi = prim("sphere", "BagHigh", (0.1, 0.0, 0.76 + 0.2), (0.085, 0.085, 0.4), crust, seg=20)
-    for f, loc, ry in ((a, (0.1, 0, 0.96), 0.0), (hit, (0.1, 0, 0.96), 0.0), (hit + 6, (0.5, -0.1, 0.8), 0.6), (hit + 12, (0.95, -0.3, 0.3), 1.3)):
+    crust = mat("EBurnt", (0.09, 0.045, 0.026), 0.7, bump=0.5, bump_scale=40)
+    cz = 0.58
+    prim("sphere", "BagLow", (0.35, 0.0, cz / 2), (0.085, 0.085, cz / 2), crust, seg=20)
+    hi = prim("sphere", "BagHigh", (0.35, 0.0, cz + 0.27), (0.085, 0.085, 0.27), crust, seg=20)
+    for f, loc, ry in ((a, (0.35, 0, cz + 0.27), 0.0), (hit, (0.35, 0, cz + 0.27), 0.0), (hit + 5, (0.6, -0.05, cz + 0.1), 0.5),
+                       (hit + 9, (0.85, -0.1, 0.28), 0.1), (hit + 12, (0.9, -0.1, 0.27), 0.0)):
         hi.location = loc
         hi.rotation_euler[1] = ry
         hi.keyframe_insert("location", frame=f)
         hi.keyframe_insert("rotation_euler", frame=f)
     lin(hi)
-    L = point("Slash", (0.0, -0.9, 0.8), 0.0, (1.0, 0.85, 0.6), radius=0.1, shadow=False)
+    L = point("Slash", (0.0, -0.9, 0.7), 0.0, (1.0, 0.85, 0.6), radius=0.1, shadow=False)
     for f, e in ((hit - 1, 0), (hit, 800), (hit + 5, 0)):
         L.data.energy = e
         L.data.keyframe_insert("energy", frame=f)
-    area("Fire", (-4, 7, 2.5), (0, 0, 0.5), 650, FIRE, 4, 3)
-    area("RimB", (3, 7.5, 1.6), (0, 0, 0.6), 700, PURPLE, 4, 2)
-    area("Kick", (-1.5, -4, 1.0), (0, 0, 0.6), 18, (1.0, 0.5, 0.3), 1.0)
-    cam = Cam(lens=32, fstop=2.6)
-    cam.move([(a, (0.9, -3.6, 0.5), (-0.5, 0, 0.7)), (b, (0.5, -3.2, 0.55), (-0.2, 0, 0.7))])
+    mont_lights()
+    cam = Cam(lens=34, fstop=3.0)
+    cam.move([(a, (0.7, -3.3, 0.55), (-0.2, 0, 0.62)), (b, (0.5, -3.0, 0.58), (0.0, 0, 0.62))])
     FX.shake(cam, hit, hit + 8, 0.08, seed=6)
     return (a, b)
 
@@ -555,8 +578,8 @@ def stinger(sc, preview):
     """0:27 Funfetti, tearful, close on Sprinkles; then she hops off toward the edge of the counter."""
     a, b = 1, T.frames("stinger")
     look(a, b, preview, haze=0.01, world=(0.002, 0.0015, 0.004), exposure=-0.45)
-    kitchen(a, b, wx=-1.0, edge_x=4.4)
-    sp = hero("sprinkles", 1.0, 0.0, 0.0, a, b, 2, breathe=True)
+    kitchen(a, b, wx=-1.0, edge_x=5.6)
+    sp = hero("sprinkles", 0.9, -0.1, 0.0, a, b, 2, breathe=True)
     fu = hero("funfetti", -0.5, 0.0, 0.0, a, b, 4)
     for p in (sp, fu):
         eyes_state(p, a, 1.0)
@@ -577,21 +600,28 @@ def stinger(sc, preview):
             tr.scale = (0.014 * s + 0.0001, 0.01 * s + 0.0001, 0.022 * s + 0.0001)
             tr.keyframe_insert("scale", frame=f)
         lin(pv)
-    # she hops toward the edge of the counter in the last shot
-    hop(fu, secs(4.6), [(0.8, 0.0), (2.2, 0.0), (3.6, 0.0)], air=9, rest=4, height=0.3, lean=0.05)
-    for f, y in ((a, 0.5), (secs(4.6) - 1, 0.5), (secs(4.6) + 3, 1.5)):
-        fu.root.rotation_euler[2] = y
-        fu.root.keyframe_insert("rotation_euler", frame=f)
+    # in the last shot she hops, stiffly, toward the edge of the counter and off it
+    h0 = secs(T.STING_CUTS[1]) + 4
+    fu.root.rotation_euler[2] = 0.5
+    fu.root.keyframe_insert("rotation_euler", frame=h0 - 3)
+    fu.root.rotation_euler[2] = 1.45
+    fu.root.keyframe_insert("rotation_euler", frame=h0)
+    fu.root.location = (-0.5, 0.0, 0.0)
+    end = hop(fu, h0, [(0.8, 0.9), (2.2, 0.9), (3.6, 0.9), (4.9, 0.9)], air=8, rest=3, height=0.26, lean=0.0)
+    for k in range(1, 10):
+        fu.root.location = (4.9 + 0.12 * k, 0.9, -0.05 * k * k)
+        fu.root.keyframe_insert("location", frame=end + k)
+    lin(fu.root)
     area("Moon", (-3, -4, 3.0), (0, 0, 0.7), 110, (0.6, 0.72, 1.0), 3.0, 3)
     area("Warm", (0.5, -3.0, 1.0), (0.3, 0, 0.7), 60, (1.0, 0.62, 0.35), 1.5)
     area("Fire", (-5, 7, 2.2), (0, 0, 0.6), 600, FIRE, 4, 3)
     area("RimB", (3, 7.5, 1.5), (0, 0, 0.7), 400, (1.0, 0.25, 0.06), 4, 2)
     ash(a, b, n=90, box=(-4, 6, -2, 7, 0.1, 3), seed=7, drift=(-0.3, 0.1, 0.5), size=0.015, glow=3.0, step=4)
-    cam = Cam(lens=62, fstop=2.0)
-    s1, s2 = secs(2.6), secs(4.55)
+    cam = Cam(lens=45, fstop=2.4)
+    s1, s2 = [secs(x) for x in T.STING_CUTS]
     cam.shots([
-        (a, s1, (-1.35, -2.0, 0.78), (-0.55, 0, 0.7), (-1.15, -1.55, 0.76), (-0.55, 0, 0.7)),
-        (s1 + 1, s2, (1.45, -1.9, 0.72), (1.0, 0, 0.7), (1.4, -1.5, 0.72), (1.0, 0, 0.7)),
-        (s2 + 1, b, (0.6, -6.0, 0.6), (2.6, 0, 0.85), (1.0, -5.6, 0.6), (3.0, 0, 0.85)),
+        (a, s1, (-1.5, -2.2, 0.78), (-0.5, 0, 0.66), (-1.3, -1.9, 0.76), (-0.5, 0, 0.66)),
+        (s1 + 1, s2, (1.8, -2.3, 0.76), (0.9, -0.1, 0.66), (1.7, -2.0, 0.76), (0.9, -0.1, 0.66)),
+        (s2 + 1, b, (0.5, -7.2, 0.7), (2.4, 0.9, 0.6), (1.2, -7.0, 0.7), (3.0, 0.9, 0.6)),
     ])
     return (a, b)
