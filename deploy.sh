@@ -25,10 +25,10 @@ export CLOUDFLARE_ACCOUNT_ID
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 cp -R public/. "$stage/"
-for asset in style.css omen.js duet.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
+for asset in style.css omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
   [ -f "public/$asset" ] || continue
   hash="$(shasum -a 256 "public/$asset" | cut -c1-12)"
-  for page in "$stage"/*.html; do
+  for page in "$stage"/*.html "$stage"/work/index.html "$stage"/work/*/index.html; do
     # 404.html is served at any depth, so it links root-relative: "/style.css".
     sed -i '' "s|\"\(/\{0,1\}\)$asset\"|\"\1$asset?v=$hash\"|" "$page"
   done
