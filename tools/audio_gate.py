@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audio gate for videos and wavs (BAD-941). Nothing goes to review or the site until this passes.
 
-  python3 tools/audio_gate.py FILE... [--lines TIMELINE_MODULE LINES_JSON] [--loud] [--ref FILE]
+  python3 tools/audio_gate.py FILE... [--lines TIMELINE_MODULE LINES_JSON [--music-stem STEM.wav]] [--loud] [--ref FILE]
 
 For each file the audio is decoded the way a viewer gets it (ffmpeg, float, 48 kHz mono) and checked:
   clipping   decoded peak at most 1.10 (AAC overshoots a little) and under 0.3 % of samples above 0.985
@@ -63,7 +63,33 @@ def rms_db(x):
     return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9) if len(x) else -99.0
 
 
-def speech(path, modname, lines_json):
+def music_keeps_playing(stem, T, t, dur):
+    """v3 rule (BAD-957): music is NOT ducked to silence under a line, except inside the script's marked silences.
+    stem is the music exactly as the mix carries it (ducking included). Inside a silence it must be dead; elsewhere
+    it must stay within 8 dB of the second before the line and above -50 dBFS."""
+    seg = stem[int(t * SR):int((t + dur) * SR)]
+    during = rms_db(seg)
+    if any(a - 0.05 <= t and t + dur <= b + 0.05 for a, b in T.SILENCES):
+        ok = during <= -45
+        return ok, "" if ok else "  <- music not silent in a marked silence (%.0f dB)" % during
+    ref = rms_db(stem[int(max(0, t - 1.0) * SR):int(t * SR)])
+    if ref < -50:       # nothing before the line: compare with the second after it
+        ref = rms_db(stem[int((t + dur) * SR):int((t + dur + 1.0) * SR)])
+    ok = during > -50 and during >= ref - 8
+    return ok, "" if ok else "  <- music ducked to silence under the line (%.0f dB vs %.0f dB around it)" % (during, ref)
+
+
+def silences_real(stem, T):
+    bad = 0
+    for a, b in T.SILENCES:
+        lvl = rms_db(stem[int((a + 0.05) * SR):int((b - 0.05) * SR)])
+        ok = lvl <= -45
+        bad += not ok
+        print("  %s silence %.1f-%.1f s: music %.0f dB" % ("ok " if ok else "BAD", a, b, lvl))
+    return bad
+
+
+def speech(path, modname, lines_json, stem=None):
     sys.path.insert(0, os.path.join(HERE, "trailer"))
     T = importlib.import_module(modname)
     lines = {l["id"]: l for l in json.load(open(lines_json))}
@@ -79,10 +105,17 @@ def speech(path, modname, lines_json):
             r = difflib.SequenceMatcher(None, norm(heard), norm(lines[lid]["text"])).ratio()
             ahead = rms_db(x[int((t - 0.27) * SR):int((t - 0.03) * SR)])
             under = rms_db(x[int(t * SR):int((t + dur) * SR)])
-            dead = ahead <= under - 18 or lines[lid].get("music_ok")
+            if stem is not None:
+                dead, note = music_keeps_playing(stem, T, t, dur)
+                ahead = under = 0.0
+            else:
+                dead = ahead <= under - 18 or lines[lid].get("music_ok")
+                note = "" if dead else "  <- music not cut before the line"
             ok = r >= 0.8 and dead
             bad += not ok
-            print("  %s %s match %.2f heard=%r | ahead %.0f dB, line %.0f dB%s" % ("ok " if ok else "BAD", lid, r, heard, ahead, under, "" if dead else "  <- music not cut before the line"))
+            print("  %s %s match %.2f heard=%r | ahead %.0f dB, line %.0f dB%s" % ("ok " if ok else "BAD", lid, r, heard, ahead, under, note))
+    if stem is not None:
+        bad += silences_real(stem, T)
     return bad
 
 
@@ -90,6 +123,7 @@ def main():
     args = sys.argv[1:]
     files = []
     spec = None
+    stem_path = None
     loud = "--loud" in args
     i = 0
     while i < len(args):
@@ -97,6 +131,9 @@ def main():
         if a == "--lines":
             spec = (args[i + 1], args[i + 2])
             i += 2
+        elif a == "--music-stem":
+            stem_path = args[i + 1]
+            i += 1
         elif not a.startswith("--"):
             files.append(a)
         i += 1
@@ -121,7 +158,7 @@ def main():
                 probs.append("loudness %.1f LUFS / true peak %.1f dBTP" % (I, tp))
         print(msg)
         if spec and loud:
-            if speech(f, *spec):
+            if speech(f, *spec, stem=(decode(stem_path) if stem_path else None)):
                 probs.append("speech")
         if probs:
             fail += 1
