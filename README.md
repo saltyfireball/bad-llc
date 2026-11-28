@@ -79,3 +79,16 @@ waits for Play. Without JavaScript it is the poster with native controls; if the
 mark shows in its place, with its own CSS ident that skips on a click or key and is off under reduced motion.
 
 `no-transform` in `public/_headers` is there on purpose: it stops Cloudflare adding its analytics script to the page.
+
+## Our work
+
+`/work/` lists our fake works as cards; each work has its own page (BAD-932). Pages are generated from
+data, not written by hand: `tools/works/SLUG.json` holds one work (logline, story, facts, quotes,
+reviews, cast, gallery), its media sits in `public/work/SLUG/`, and `python3 tools/works.py` writes
+`public/work/index.html` and `public/work/SLUG/index.html` (commit both; `tests/test_works.py` fails
+when they are stale). A new work is a new JSON file, its media, and a run of the script.
+
+The video is one line: `"video"` in the work's JSON (a file in `public/work/SLUG/`), with `"poster"`.
+Use H.264 mp4 with `-movflags +faststart` and keep each file under Cloudflare's 25 MiB limit (the
+Cake-Pop Demon Hunters teaser is 720p, about 10 MB). Cloudflare caches `.mp4` and `.webp` for 4 hours,
+so when swapping a video give the new file a new name (`trailer-v3.mp4`) and point `"video"` at it.
