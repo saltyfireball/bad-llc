@@ -17,6 +17,7 @@ HERE = os.path.dirname(bpy.data.filepath) or os.path.dirname(os.path.abspath(__f
 sys.path.insert(0, HERE)
 
 import shots  # noqa: E402
+import shots30  # noqa: E402,F401  (the 30 s trailer, BAD-931)
 
 
 def main():

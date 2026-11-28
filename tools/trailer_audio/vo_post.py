@@ -8,6 +8,7 @@ Reads raw/<id>_<take>.wav, writes vo/<id>.wav (48 kHz mono) and vo/index.json
 import difflib, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SET = os.environ.get("CPDH_SET", "")
 MODEL = os.path.expanduser("~/.local/share/whisper/ggml-large-v3-turbo-q5_0.bin")
 
 # pitch factor, tempo after, extra filters
@@ -21,6 +22,7 @@ PROFILES = {
                          "aecho=0.8:0.7:90|210|350:0.35|0.22|0.12"),
     "crumb": (0.9, 0.9, "tremolo=f=5.5:d=0.18,lowpass=f=5200,highpass=f=120,"
                         "acompressor=threshold=0.05:ratio=4:makeup=3,aecho=0.8:0.5:50:0.2"),
+    "sprinkles": (1.0, 1.0, "highpass=f=90,acompressor=threshold=0.05:ratio=4:makeup=3,aecho=0.8:0.5:45:0.15"),
     "vanilla": (1.0, 1.0, "highpass=f=90,acompressor=threshold=0.05:ratio=4:makeup=3,aecho=0.8:0.5:45:0.15"),
     "velvet": (0.97, 1.0, "highpass=f=90,acompressor=threshold=0.05:ratio=4:makeup=3,aecho=0.8:0.5:45:0.15"),
     "funfetti": (0.97, 1.0, "highpass=f=90,acompressor=threshold=0.05:ratio=4:makeup=3,aecho=0.8:0.5:45:0.15"),
@@ -56,16 +58,16 @@ def dress(src, who, lid, out):
 
 def main():
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
-    lines = json.load(open(os.path.join(HERE, "lines.json")))
-    os.makedirs(os.path.join(HERE, "vo"), exist_ok=True)
-    idxp = os.path.join(HERE, "vo", "index.json")
+    lines = json.load(open(os.path.join(HERE, "lines%s.json" % SET)))
+    os.makedirs(os.path.join(HERE, "vo" + SET), exist_ok=True)
+    idxp = os.path.join(HERE, "vo" + SET, "index.json")
     index = json.load(open(idxp)) if os.path.exists(idxp) else {}
     for ln in lines:
         if only and ln["id"] not in only:
             continue
         best, score = None, -1
         for t in range(3):
-            p = os.path.join(HERE, "raw", "%s_%d.wav" % (ln["id"], t))
+            p = os.path.join(HERE, "raw" + SET, "%s_%d.wav" % (ln["id"], t))
             if not os.path.exists(p):
                 continue
             tmp = os.path.join(tempfile.gettempdir(), "dress_%s_%d.wav" % (ln["id"], t))
@@ -75,7 +77,7 @@ def main():
             print(ln["id"], t, round(s_, 2), repr(heard), flush=True)
             if s_ > score:
                 best, score = tmp, s_
-        out = os.path.join(HERE, "vo", ln["id"] + ".wav")
+        out = os.path.join(HERE, "vo" + SET, ln["id"] + ".wav")
         subprocess.run(["cp", best, out], check=True)
         index[ln["id"]] = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out],
                                                      capture_output=True, text=True).stdout), 3)
