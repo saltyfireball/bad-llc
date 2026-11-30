@@ -1225,6 +1225,7 @@ def romero_head_material(M, eyes, blush):
 # EYE_OUT stands out of the skin, and what shows is about 0.8 of its size.
 EYE_A, EYE_B, EYE_C, EYE_OUT = 0.0205, 0.0230, 0.0110, 0.0042
 EYE_AIM, EYE_AZ, EYE_EL, EYE_FWD = (46.0, 57.0), 50.0, 4.0, 0.35
+LID_E, LID_ARC, LID_TILT = 0.44, 0.12, 0.10    # open lid edge (eye units)
 EYE_VIS = math.sqrt(1.0 - ((EYE_C - EYE_OUT) / EYE_C) ** 2)   # visible radius, eye units
 
 
@@ -1285,12 +1286,16 @@ def eye_lid(fr, closed, nu=25, nv=11):
         if closed:
             e = -1.15 + 0.10 * (1 - a * a)
         else:
-            # a little lower toward the nose (a < 0) than at the outer corner,
-            # so from the front the lids sit level, not raised like a frown
-            e = EYE_VIS * (0.50 + 0.04 * max(0.0, 1 - a * a) + 0.08 * a)
+            # an arc over the top of the eye, its outer end (a > 0) a little
+            # lower than the inner one: sleepy and sweet, not a frown
+            e = EYE_VIS * (LID_E + LID_ARC * max(0.0, 1 - a * a) - LID_TILT * a)
         rows = [e, e + 0.07] + [e + 0.07 + (1.35 - e - 0.07) * k / (nv - 2) for k in range(1, nv - 1)]
         for b in rows:
-            vs.append(eye_point(fr, a, b, 0.0, (1.04, 1.04, 1.0)) + fr[3] * 0.0007)
+            # hug the eye, and past its visible edge dive under the skin, so
+            # the lid shape follows the eye's arc instead of sitting like a brow
+            r = math.sqrt(a * a + b * b) / EYE_VIS
+            lift = 0.0007 if r < 0.9 else 0.0007 - 0.006 * (r - 0.9)
+            vs.append(eye_point(fr, a, b, 0.0, (1.02, 1.02, 1.0)) + fr[3] * lift)
     for i in range(nu - 1):
         for k in range(nv - 1):
             q = i * nv + k
@@ -1411,20 +1416,34 @@ def build_romero(M):
     # nose and mouth
     part("ROMERO_nose", single(ellipsoid(rp(22, 66.5), (0.0090, 0.0085, 0.0078), seg=16, rings=10)),
          [PINK], "head", subsurf=1)
-    # mouth: one small smile under the nose, lowest in the middle. A smooth
-    # curve, each point pushed out from inside the snout onto the skin, so
-    # it has no notch; round ends tucked a little into the skin.
-    pts = []
+    # mouth: one small smile under the nose, lowest in the middle. A flat
+    # ribbon lying on the skin (wide along it, 0.2 mm proud), so it reads
+    # from the front and nothing juts out where it crosses the snout's
+    # profile; it tapers to nothing at the corners. Each point is pushed out
+    # from inside the snout onto the skin (a smooth curve, no notch).
     sc = rp(33.0, 65.0)
-    for i in range(21):
-        t = -1.0 + 2.0 * i / 20
-        p = rp(26.9 + 5.2 * t * t, 72.7 - 2.0 * t * t, 0.0095 * t)
+    n_m, seg_m = 41, 10
+    on = []
+    for i in range(n_m):
+        t = -1.0 + 2.0 * i / (n_m - 1)
+        p = rp(26.2 + 4.6 * t * t, 71.6 - 2.8 * t * t, 0.0088 * t)   # on the front of the snout, not under it
         d = (p - sc).normalized()
-        hit, nor = ray_to(head, p + d * 0.05, -d)
-        pts.append(hit + nor * (0.0003 - 0.0004 * t ** 8))
-    # tube, not loft: loft's frame flips where a path runs along Y (a notch)
-    part("ROMERO_mouth", single(tube(pts, 0.00085, 41, ring=8, cap=0.0008)),
-         [M["ash"]], "head", subsurf=0)
+        on.append(ray_to(head, p + d * 0.05, -d))
+    mv, mf = [], []
+    for i, (hit, nor) in enumerate(on):
+        t = -1.0 + 2.0 * i / (n_m - 1)
+        tan = (on[min(i + 1, n_m - 1)][0] - on[max(i - 1, 0)][0]).normalized()
+        side = tan.cross(nor).normalized()
+        w = 0.00110 * math.sqrt(max(0.0, 1.0 - t ** 8))
+        for j in range(seg_m):
+            ang = 2 * math.pi * j / seg_m
+            mv.append(hit + side * (w * math.cos(ang)) + nor * (0.0001 * w / 0.0011 * math.sin(ang)
+                                                                 + 0.00012 * w / 0.0011 - 0.00002))
+    for i in range(n_m - 1):
+        for j in range(seg_m):
+            q, r_ = i * seg_m + j, i * seg_m + (j + 1) % seg_m
+            mf.append((q, r_, r_ + seg_m, q + seg_m))
+    part("ROMERO_mouth", single((mv, mf)), [M["ash"]], "head", subsurf=0)
     whisk = Geo()
     for sgn in (-1, 1):
         for dz, dy in ((0.004, 0.030), (-0.002, 0.036), (-0.008, 0.030)):
