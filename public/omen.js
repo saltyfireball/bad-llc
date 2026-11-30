@@ -20,7 +20,7 @@
     m.className = "nope-msg";
     m.setAttribute("aria-live", "polite");
     b.addEventListener("click", function () {
-      m.textContent = ["We told you.", "Noted. The raven has been informed.",
+      m.textContent = ["We told you.", "Noted. Draven has been informed.",
         "He\u2019s here now."][n++] || "He\u2019s not leaving.";
       if (n === 3) {
         var r = d.createElement("img");

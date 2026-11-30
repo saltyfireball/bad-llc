@@ -33,13 +33,15 @@ true underneath. Drawn from the bad.llc copy deck.
 
 ## Recurring cast
 
+The animals (Draven, Damien and Romero) have their own page: [CHARACTERS.md](CHARACTERS.md).
+
 - **John.** Founder, Chief Instigator. Says "what if" a lot.
 - **Cassandra.** Head of Prophecy. Right about everything. Nobody listens.
   Her own line: "I saw all of this coming. I said so. Then I helped build it anyway."
 - **Carrie.** Local Operations. Lives on a graphics card in the closet, costs
   nothing and asks for nothing.
 - **The Agents.** Contractors. How many varies. None of them sleep.
-- **The Raven.** Director of Omens. Unpaid. Refuses to explain the badge.
+- **Draven, the raven.** Director of Omens. Unpaid. Refuses to explain the badge.
 
 ## Devices that work
 
