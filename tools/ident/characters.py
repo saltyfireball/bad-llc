@@ -929,6 +929,383 @@ def build_cat(M):
     return root
 
 
+# ================================================================== romero
+# BAD-1197. Romero the opossum, the third animal friend. Modelled from the
+# refined public/img/romero.svg: svg units -> metres with RS, svg x is world X
+# (he faces -X like the others), svg y is down so z = (150 - y) * RS.
+#
+# ROMERO (collection ROMERO)
+#   ROMERO_ROOT  Empty at the ground under him. ~0.33 m to the ear tips.
+#                Custom properties: ["lids_closed"] 0 = sleepy half lids,
+#                1 = shut (drives shape key "Closed" on the two lids).
+#   ROMERO_RIG   Armature. Control bones keep the world axes (roll 0, bone
+#                along +Y), so pose rotation_euler / location read in world
+#                axes about the bone head:
+#                  root, body (pivot at belly centre: rot y + tips him back),
+#                  head (neck), ear.L/.R, arm_up.L/.R -> arm_lo.L/.R,
+#                  foot.L/.R, tail.1..tail.4 (a chain, weighted skin),
+#                  mug (child of root: the night-shift mug).
+#   Poses: romero_pose(rig_root, "neutral" | "faint" | "wave").
+# Materials: BO_romero_fur, _face, _pink, _tail, _patch, _eye, BO_bone/_red/
+#            _ink reused from the raven.
+
+RS = 0.0022
+
+
+def rp(x, y, yw=0.0):
+    """svg point (x, y) at side offset yw metres -> world Vector."""
+    return Vector(((x - 60.0) * RS, yw, (150.0 - y) * RS))
+
+
+def romero_materials(M):
+    fur = material("BO_romero_fur", srgb("#7a7c8c"), rough=0.9, sheen=0.9,
+                   sheen_tint=(0.8, 0.82, 0.95, 1.0), sheen_rough=0.5)
+    face = material("BO_romero_face", srgb("#eee8dc"), rough=0.85, sheen=0.9,
+                    sheen_tint=(1, 0.97, 0.92, 1.0), sheen_rough=0.5)
+    pink = material("BO_romero_pink", srgb("#e8a0a8"), rough=0.5, coat=0.25, coat_rough=0.3)
+    tail = material("BO_romero_tail", srgb("#d9aeb0"), rough=0.55, coat=0.2, coat_rough=0.3)
+    patch = material("BO_romero_patch", srgb("#555769"), rough=0.9, sheen=0.5)
+    eye = material("BO_romero_eye", srgb("#0b0b0c"), rough=0.05, coat=1.0, coat_rough=0.02)
+    iris = material("BO_romero_iris", srgb("#2a2c3a"), rough=0.1, coat=1.0, coat_rough=0.03)
+    glint = material("BO_romero_glint", (1, 1, 1, 1), rough=0.2, emission=(1, 1, 1, 1),
+                     emission_strength=2.0)
+    for m in (fur, face, pink):
+        _, p = _principled(m)
+        p.inputs["Subsurface Weight"].default_value = 0.12
+        p.inputs["Subsurface Radius"].default_value = (0.6, 0.25, 0.2)
+    M.update(rfur=fur, rface=face, rpink=pink, rtail=tail, rpatch=patch, reye=eye,
+             riris=iris, rglint=glint)
+    return M
+
+
+def romero_head_geo():
+    spine = [rp(24, 66), rp(32, 65), rp(44, 62), rp(58, 56), rp(74, 55), rp(82, 58)]
+    r = [(4, 4, 4), (8, 7, 7), (16, 16, 17), (25, 25, 28), (21, 21, 24), (9, 9, 10)]
+    rad = [tuple(v * RS for v in t) for t in r]
+    g = Geo()
+    vs, fs = loft(spine, rad, n=24, ring=36, cap0=0.004, cap1=0.006)
+    g.add((vs, fs))
+    # grey crown, cream face: by where the face sits on the head
+    for i, f in enumerate(fs):
+        c = sum((vs[k] for k in f), Vector()) / len(f)
+        px = c.x / RS + 60.0
+        py = 150.0 - c.z / RS
+        cut = 44.0 - max(0.0, 50.0 - px) * 0.55
+        g.mats[i] = 0 if py < cut else 1
+    return g
+
+
+def romero_tail_path():
+    return [rp(74, 126), rp(88, 140), rp(104, 142), rp(113, 130), rp(110, 116),
+            rp(100, 112), rp(97, 119)]
+
+
+def build_romero(M):
+    romero_materials(M)
+    coll = bpy.data.collections.new("ROMERO")
+    bpy.context.scene.collection.children.link(coll)
+    root = bpy.data.objects.new("ROMERO_ROOT", None)
+    root.empty_display_type = "PLAIN_AXES"
+    root.empty_display_size = 0.1
+    coll.objects.link(root)
+    tag(root, "romero_root")
+    root["lids_closed"] = 0.0
+    root.id_properties_ui("lids_closed").update(
+        min=0.0, max=1.0, description="0 sleepy half lids, 1 eyes shut")
+
+    # ---- bones
+    tail_pts = catmull(romero_tail_path(), 5)
+    ad = bpy.data.armatures.new("ROMERO_RIG")
+    arm = bpy.data.objects.new("ROMERO_RIG", ad)
+    coll.objects.link(arm)
+    arm.parent = root
+    tag(arm, "romero_rig")
+    ad.display_type = "STICK"
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = ad.edit_bones
+    bc = rp(60, 108)
+    add_bone(eb, "root", (0, 0, 0), length=0.05)
+    add_bone(eb, "body", bc, "root", length=0.03)
+    add_bone(eb, "head", rp(58, 80), "body", length=0.03)
+    add_bone(eb, "mug", rp(20, 112), "root", length=0.03)
+    shoulder = {}
+    for side, sgn in (("L", -1), ("R", 1)):
+        sh = rp(50, 86, sgn * 0.040)
+        el = rp(40, 100, sgn * 0.058)
+        wr = rp(22, 107, sgn * 0.026) if side == "L" else rp(22, 112, sgn * 0.034)
+        shoulder[side] = (sh, el, wr)
+        au = add_bone(eb, "arm_up." + side, sh, "body", tail=el)
+        add_bone(eb, "arm_lo." + side, el, "arm_up." + side, tail=wr, connect=True)
+        add_bone(eb, "ear." + side, rp(56, 36, sgn * 0.031), "head", length=0.02)
+        add_bone(eb, "foot." + side, rp(46, 136, sgn * 0.034), "body", length=0.02)
+    for k in range(4):
+        nxt = tail_pts[k + 1] if k < 3 else tail_pts[4] + (tail_pts[4] - tail_pts[3]) * 0.5
+        add_bone(eb, "tail.%d" % (k + 1), tail_pts[k], "body" if k == 0 else "tail.%d" % k,
+                 tail=nxt, connect=(k > 0))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"
+
+    def part(name, geo, mats, bone, role=None, subsurf=2):
+        ob = make_mesh(name, geo, mats, coll, subsurf=subsurf)
+        bone_parent(ob, arm, bone)
+        tag(ob, role or ("romero_" + name.split("_", 1)[1]))
+        return ob
+
+    F, FACE, PINK = M["rfur"], M["rface"], M["rpink"]
+    PATCH = M["rpatch"]
+
+    # ---- body, belly, head
+    part("ROMERO_body", single(ellipsoid(bc, (28 * RS, 27 * RS, 30 * RS), seg=28, rings=16)),
+         [F], "body")
+    belly = part("ROMERO_belly", single(ellipsoid(bc + Vector((-0.038, 0, -0.004)),
+                                                 (0.030, 0.034, 0.050), seg=28, rings=16)),
+                 [FACE], "body")
+    head = part("ROMERO_head", romero_head_geo(), [F, FACE], "head")
+    # nose and mouth
+    part("ROMERO_nose", single(ellipsoid(rp(22, 66.5), (0.0090, 0.0085, 0.0078), seg=16, rings=10)),
+         [PINK], "head", subsurf=1)
+    bpy.context.view_layer.update()
+    mouth = Geo()
+    for sgn in (-1, 1):
+        pts = []
+        for x, y, yw in ((24.5, 71, 0.0), (28, 73.5, 0.0060), (33, 73, 0.0115), (37.5, 70, 0.0150)):
+            p = rp(x, y, sgn * yw)
+            o = p + Vector((-0.012, sgn * 0.004, -0.030))
+            hit, nor = ray_to(head, o, (p - o))
+            pts.append(hit + nor * 0.0004)
+        mouth.add(loft(pts, [(0.0007,) * 3] * 4, n=10, ring=6))
+    part("ROMERO_mouth", mouth, [M["ash"]], "head", subsurf=0)
+    whisk = Geo()
+    for sgn in (-1, 1):
+        for dz, dy in ((0.004, 0.030), (-0.002, 0.036), (-0.008, 0.030)):
+            a = rp(29, 66.5, sgn * 0.0075) + Vector((0, 0, dz * 0.4))
+            b = a + Vector((-0.040, sgn * dy, dz))
+            whisk.add(loft([a, a.lerp(b, 0.5) + Vector((0, 0, 0.003)), b],
+                           [(0.00045,) * 3, (0.00035,) * 3, (0.0002,) * 3], n=6, ring=5))
+    part("ROMERO_whiskers", whisk, [M["bone"]], "head", subsurf=0)
+
+    # ---- ears: grey disc, pink inner disc, base buried in the head
+    for side, sgn in (("L", -1), ("R", 1)):
+        n = Vector((-0.45, sgn * 0.62, 0.64)).normalized()
+        rot = frame_from_normal(n)
+        c = rp(55, 37, sgn * 0.031)
+        part("ROMERO_ear." + side, single(ellipsoid(c, (0.0235, 0.0235, 0.0062), rot=rot,
+                                                    seg=20, rings=8)), [F], "ear." + side,
+             subsurf=1)
+        part("ROMERO_ear." + side + "_inner",
+             single(ellipsoid(c + n * 0.0026, (0.0150, 0.0150, 0.0050), rot=rot, seg=16, rings=8)),
+             [PINK], "ear." + side, subsurf=1)
+
+    # ---- eyes: big ink eye, dark eye patch, glints, sleepy lid (shape key Closed)
+    for side, sgn in (("L", -1), ("R", 1)):
+        az = math.radians(60.0)
+        tgt = rp(41, 56)
+        d = Vector((-math.cos(az), sgn * math.sin(az), 0.10)).normalized()
+        hit, nor = ray_to(head, tgt + d * 0.3, -d)
+        rot = frame_from_normal(nor)
+        ax, ay = rot.col[0], rot.col[1]
+        part("ROMERO_patch." + side,
+             single(ellipsoid(hit - nor * 0.0016, (0.0265, 0.0290, 0.0034), rot=rot, seg=24, rings=8)),
+             [PATCH], "head", subsurf=1)
+        c = hit - nor * 0.0060
+        part("ROMERO_eye." + side, single(ellipsoid(c, (0.0205, 0.0230, 0.0120), rot=rot, seg=24, rings=14)),
+             [M["reye"]], "head", subsurf=1)
+        ic = c + ay * -0.0035 + nor * 0.0004
+        part("ROMERO_eye." + side + "_iris",
+             single(ellipsoid(ic, (0.0135, 0.0150, 0.0122), rot=rot, seg=20, rings=12)),
+             [M["riris"]], "head", subsurf=1)
+        # glints sit on the eye surface: big upper right, small lower left
+        def on_eye(u, v):
+            a, b, cz = 0.0205, 0.0230, 0.0120
+            z = cz * math.sqrt(max(0.0, 1 - (u / a) ** 2 - (v / b) ** 2))
+            return c + ax * u + ay * v + nor * z
+        for (u, v, r) in ((0.0058, 0.0088, 0.0054), (-0.0062, -0.0090, 0.0024)):
+            part("ROMERO_eye." + side + "_glint%d" % (1 if r > 0.003 else 2),
+                 single(ellipsoid(on_eye(u, v), (r, r, r * 0.6), rot=rot, seg=20, rings=10)),
+                 [M["rglint"]], "head", subsurf=0)
+        # lids: dome covering the top third (open key) or the whole eye (closed key)
+        def lid_geo(closed):
+            if closed:
+                lrot = frame_from_normal((nor + Vector((0, 0, 0.35))).normalized())
+                vs, fs = hemisphere(c, 0.0250, lrot, seg=24, rings=8, cut=-0.30)
+            else:
+                vs, fs = hemisphere(c, 0.0250, frame_from_normal(Vector((0, 0, 1))),
+                                    seg=24, rings=8, cut=0.58)
+            # squash along the eye normal so the lid hugs the eyeball
+            return single(([c + (v - c) - nor * ((v - c).dot(nor) * 0.45) for v in vs], fs))
+        g0, g1 = lid_geo(False), lid_geo(True)
+        lid = make_mesh("ROMERO_eye." + side + "_lid", g0, [F], coll, subsurf=1)
+        sol = lid.modifiers.new("Solidify", "SOLIDIFY")
+        sol.thickness = 0.0014
+        lid.modifiers.move(len(lid.modifiers) - 1, 0)
+        lid.shape_key_add(name="Basis", from_mix=False)
+        sk = lid.shape_key_add(name="Closed", from_mix=False)
+        for i, v in enumerate(g1.verts):
+            sk.data[i].co = v
+        fc = sk.driver_add("value")
+        fc.driver.type = "AVERAGE"
+        var = fc.driver.variables.new()
+        var.name = "lids"
+        var.type = "SINGLE_PROP"
+        var.targets[0].id_type = "OBJECT"
+        var.targets[0].id = root
+        var.targets[0].data_path = '["lids_closed"]'
+        bone_parent(lid, arm, "head")
+        tag(lid, "romero_eye_lid")
+
+    # ---- arms, hands, mug
+    mx, z0, z1, mr = -0.088, 0.056, 0.109, 0.020
+    for side, sgn in (("L", -1), ("R", 1)):
+        sh, el, wr = shoulder[side]
+        up = loft([sh, sh.lerp(el, 0.5), el], [(0.0125,) * 3, (0.0108,) * 3, (0.0098,) * 3],
+                  n=6, ring=12, cap0=0.004, cap1=0.003)
+        upg = Geo().add(up).add(ellipsoid(sh, (0.0135, 0.0135, 0.0135), seg=16, rings=10))
+        part("ROMERO_arm_up." + side, upg, [F], "arm_up." + side)
+        lo = loft([el, el.lerp(wr, 0.5), wr], [(0.0098,) * 3, (0.0090,) * 3, (0.0085,) * 3],
+                  n=6, ring=12, cap0=0.003, cap1=0.003)
+        part("ROMERO_arm_lo." + side, single(lo), [F], "arm_lo." + side)
+        hg = Geo().add(ellipsoid(wr + Vector((-0.002, 0, 0.001)), (0.0125, 0.0108, 0.0112), seg=16, rings=10))
+        for k in (-1, 0, 1):
+            hg.add(ellipsoid(wr + Vector((-0.013, k * 0.0062, -0.001 + 0.0006 * (1 - abs(k)))),
+                             (0.0050, 0.0040, 0.0040), seg=10, rings=6))
+        part("ROMERO_hand." + side, hg, [PINK], "arm_lo." + side, subsurf=1)
+        # leg stub and foot
+        fy = sgn * 0.034
+        leg = loft([Vector((0.002, fy, 0.040)), Vector((-0.012, fy, 0.022)), Vector((-0.020, fy, 0.012))],
+                   [(0.017,) * 3, (0.0135,) * 3, (0.012,) * 3], n=5, ring=12, cap0=0.0, cap1=0.003)
+        part("ROMERO_leg." + side, single(leg), [F], "foot." + side)
+        fg = Geo().add(ellipsoid(Vector((-0.030, fy, 0.0085)), (0.0215, 0.0125, 0.0088), seg=20, rings=10))
+        for k in (-1, 0, 1):
+            fg.add(ellipsoid(Vector((-0.049, fy + k * 0.0062, 0.0070)), (0.0058, 0.0048, 0.0050), seg=10, rings=6))
+        part("ROMERO_foot." + side, fg, [PINK], "foot." + side, subsurf=1)
+
+    mug = Geo()
+    mug.add(loft([Vector((mx, 0, z0)), Vector((mx, 0, (z0 + z1) / 2)), Vector((mx, 0, z1))],
+                 [(mr,) * 3] * 3, n=3, ring=28, cap0=0.0, cap1=0.0), 0)
+    mo = part("ROMERO_mug", mug, [M["bone"]], "mug", subsurf=0)
+    bev = mo.modifiers.new("Bevel", "BEVEL")
+    bev.width = 0.0014
+    bev.segments = 2
+    band = loft([Vector((mx, 0, z1 - 0.0120)), Vector((mx, 0, z1 + 0.0002))],
+                [(mr * 1.008,) * 3] * 2, n=2, ring=28)
+    part("ROMERO_mug_band", single(band), [M["red"]], "mug", subsurf=0)
+    part("ROMERO_mug_coffee", single(loft([Vector((mx, 0, z1 + 0.0005)), Vector((mx, 0, z1 - 0.003))],
+                                         [(mr * 0.9,) * 3] * 2, n=2, ring=24)),
+         [M["ink"]], "mug", subsurf=0)
+    hp = [Vector((mx, mr - 0.002, z1 - 0.010)), Vector((mx, mr + 0.015, z1 - 0.012)),
+          Vector((mx, mr + 0.017, (z0 + z1) / 2)), Vector((mx, mr + 0.015, z0 + 0.012)),
+          Vector((mx, mr - 0.002, z0 + 0.010))]
+    part("ROMERO_mug_handle", single(loft(hp, [(0.0042,) * 3] * 5, n=14, ring=10)), [M["bone"]],
+         "mug", subsurf=0)
+    # moon on the mug front (-X)
+    mc = Vector((mx - mr, 0, (z0 + z1) / 2 - 0.006))
+    mrot = frame_from_normal(Vector((-1, 0, 0)))
+    part("ROMERO_mug_moon", single(ellipsoid(mc + Vector((-0.0004, 0, 0)), (0.0072, 0.0072, 0.0012), rot=mrot,
+                                           seg=18, rings=6)), [M["ink"]], "mug", subsurf=0)
+    part("ROMERO_mug_moon_cut", single(ellipsoid(mc + Vector((-0.0008, 0.0036, 0.0024)),
+                                               (0.0066, 0.0066, 0.0012), rot=mrot, seg=18, rings=6)),
+         [M["bone"]], "mug", subsurf=0)
+
+    # ---- night-shift badge on the belly + lanyard
+    bpy.context.view_layer.update()
+    hit, nor = ray_to(belly, Vector((-0.4, 0.0, 0.108)), Vector((1, 0, 0)))
+    brot = Matrix.Rotation(math.radians(-6.0), 3, nor) @ frame_from_normal(nor)
+    bcen = hit + nor * 0.0032
+    W, H = 0.040, 0.028
+    cx_, cy_ = brot.col[0], brot.col[1]
+
+    def on_card(u, v, w=0.0):
+        return bcen + cx_ * u + cy_ * v + nor * w
+
+    badge = part("ROMERO_badge", single(box(bcen, (W, H, 0.0028), rot=brot)), [M["bone"]], "body",
+                 subsurf=0)
+    bv = badge.modifiers.new("Bevel", "BEVEL")
+    bv.width = 0.0008
+    bv.segments = 2
+    part("ROMERO_badge_stripe", single(box(on_card(0, H * 0.40, 0.0012), (W * 1.005, H * 0.2, 0.0012), rot=brot)),
+         [M["red"]], "body", subsurf=0)
+    part("ROMERO_badge_clip", single(box(on_card(0, H * 0.52, 0.0008), (0.006, 0.004, 0.003), rot=brot)),
+         [M["ash"]], "body", subsurf=0)
+    mn = Geo().add(ellipsoid(on_card(-W * 0.2, -H * 0.12, 0.0016), (0.0060, 0.0060, 0.0008), rot=brot, seg=16, rings=6))
+    part("ROMERO_badge_moon", mn, [M["ink"]], "body", subsurf=0)
+    mn2 = Geo().add(ellipsoid(on_card(-W * 0.2 + 0.0028, -H * 0.12 + 0.0020, 0.0022), (0.0052, 0.0052, 0.0008),
+                              rot=brot, seg=16, rings=6))
+    part("ROMERO_badge_moon_cut", mn2, [M["bone"]], "body", subsurf=0)
+    tx = Geo()
+    for v, w in ((-0.02, 0.28), (-0.20, 0.28)):
+        tx.add(box(on_card(W * 0.24, H * v, 0.0016), (W * w, 0.0018, 0.0006), rot=brot))
+    part("ROMERO_badge_text", tx, [M["ink"]], "body", subsurf=0)
+    left, right = on_card(-W * 0.3, H * 0.5), on_card(W * 0.3, H * 0.5)
+    path = [right, rp(52, 84, 0.036), rp(60, 80, 0.040), rp(70, 79, 0.0), rp(60, 80, -0.040),
+            rp(52, 84, -0.036), left]
+    part("ROMERO_lanyard", single(loft(path, [(0.0016,) * 3] * len(path), n=36, ring=6)),
+         [M["red"]], "body", subsurf=0)
+
+    # ---- tail: one skinned mesh, weights blend along the chain
+    n = 28
+    tg = loft(romero_tail_path(), [(0.0078,) * 3, (0.0070,) * 3, (0.0058,) * 3, (0.0045,) * 3],
+              n=n, ring=10, cap0=0.0, cap1=0.004)
+    tm = make_mesh("ROMERO_tail", single(tg), [M["rtail"]], coll, subsurf=0)
+    for k in range(4):
+        tm.vertex_groups.new(name="tail.%d" % (k + 1))
+    for i in range(len(tg[0])):
+        ring_i = 0 if i == n * 10 else min(i // 10, n - 1)
+        t = ring_i / (n - 1)
+        u = max(0.0, min(3.0, t * 4 - 0.5))
+        j = min(int(u), 2)
+        fr = u - j
+        tm.vertex_groups["tail.%d" % (j + 1)].add([i], 1 - fr, "REPLACE")
+        tm.vertex_groups["tail.%d" % (j + 2)].add([i], fr, "REPLACE")
+    am = tm.modifiers.new("Armature", "ARMATURE")
+    am.object = arm
+    tm.parent = arm
+    tag(tm, "romero_tail")
+    return root
+
+
+def rot_world(arm, bone, axis, deg, add=False):
+    """Pose `bone` by rotating `deg` about a world axis (0/1/2). With add the
+    rotation is applied after whatever the bone already has."""
+    pb = arm.pose.bones[bone]
+    M3 = arm.data.bones[bone].matrix_local.to_3x3()
+    R = Matrix.Rotation(math.radians(deg), 3, "XYZ"[axis])
+    q = (M3.inverted() @ R @ M3).to_quaternion()
+    pb.rotation_mode = "QUATERNION"
+    pb.rotation_quaternion = (q @ pb.rotation_quaternion) if add else q
+
+
+ROMERO_POSES = {
+    "neutral": [],
+    # near (left, -Y) arm lifts off the mug in a small shy wave, head tips
+    "wave": [("arm_up.L", 1, 95), ("arm_up.L", 0, 35), ("arm_lo.L", 1, 30),
+             ("head", 0, -8), ("head", 1, -6)],
+    # playing dead: tipped onto his back, eyes shut, paws up, mug rolled aside
+    "faint": [("body", 1, 86), ("arm_up.L", 0, -80), ("arm_up.R", 0, 80)],
+}
+
+
+def romero_pose(root, name):
+    """neutral / faint / wave. Resets every bone, then applies the pose."""
+    arm = [c for c in root.children if c.type == "ARMATURE"][0]
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    root["lids_closed"] = 0.0
+    for bone, axis, deg in ROMERO_POSES[name]:
+        rot_world(arm, bone, axis, deg, add=True)
+    if name == "faint":
+        root["lids_closed"] = 1.0
+        arm.pose.bones["body"].location = (0.0, 0.0, -0.031)
+        mg = arm.pose.bones["mug"]
+        rot_world(arm, "mug", 0, 90)
+        mg.location = (0.09, -0.10, -0.06)
+    return arm
+
+
 # ================================================================== review
 
 def review():
@@ -1118,6 +1495,7 @@ def main():
     M = build_materials()
     build_raven(M)
     build_cat(M)
+    build_romero(M)
     bpy.context.view_layer.update()
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND, compress=True)
     print("SAVED", OUT_BLEND)
