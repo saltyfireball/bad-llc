@@ -205,6 +205,38 @@ def loft(spine, radii, n=None, ring=16, cap0=0.0, cap1=0.0, side=Y, twist=0.0):
     return verts, faces
 
 
+def tube(points, r, n, ring=8, cap=0.0):
+    """Round tube through points (resampled to n), its section carried along
+    by parallel transport, so it never flips or twists (loft's frame does
+    where the path runs along its side axis). Rounded ends with cap > 0."""
+    pts = catmull(points, n)
+    tan = [(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(n)]
+    a = Vector((0, 0, 1)) if abs(tan[0].z) < 0.9 else Vector((1, 0, 0))
+    a = (a - tan[0] * a.dot(tan[0])).normalized()
+    verts, faces = [], []
+    for i in range(n):
+        if i:
+            a = (a - tan[i] * a.dot(tan[i])).normalized()
+        b = tan[i].cross(a)
+        for j in range(ring):
+            ang = 2 * math.pi * j / ring
+            verts.append(pts[i] + (a * math.cos(ang) + b * math.sin(ang)) * r)
+    for i in range(n - 1):
+        for j in range(ring):
+            q, w = i * ring + j, i * ring + (j + 1) % ring
+            faces.append((q, w, w + ring, q + ring))
+    c0 = len(verts)
+    verts.append(pts[0] - tan[0] * cap)
+    for j in range(ring):
+        faces.append((c0, (j + 1) % ring, j))
+    c1 = len(verts)
+    verts.append(pts[-1] + tan[-1] * cap)
+    base = (n - 1) * ring
+    for j in range(ring):
+        faces.append((c1, base + j, base + (j + 1) % ring))
+    return verts, faces
+
+
 def ellipsoid(center, radii, rot=None, seg=16, rings=10):
     """UV ellipsoid as (verts, faces)."""
     rot = rot or Matrix.Identity(3)
@@ -946,8 +978,12 @@ def build_cat(M):
 #                  foot.L/.R, tail.1..tail.4 (a chain, weighted skin),
 #                  mug (child of root: the night-shift mug).
 #   Poses: romero_pose(rig_root, "neutral" | "faint" | "wave").
-# Materials: BO_romero_fur, _face, _pink, _tail, _patch, _eye, BO_bone/_red/
-#            _ink reused from the raven.
+#   ROMERO_head  head and neck in one skinned mesh (Armature modifier,
+#                groups "head" and "body"; BAD-1278), not bone-parented.
+#                Its cap, eye patches and blush are painted by
+#                BO_romero_head from the mesh attribute "rest".
+# Materials: BO_romero_head, _fur, _face, _pink, _tail, _patch, _eye,
+#            BO_bone/_red/_ink reused from the raven.
 
 RS = 0.0022
 
@@ -965,8 +1001,14 @@ def romero_materials(M):
     pink = material("BO_romero_pink", srgb("#e8a0a8"), rough=0.5, coat=0.25, coat_rough=0.3)
     tail = material("BO_romero_tail", srgb("#d9aeb0"), rough=0.55, coat=0.2, coat_rough=0.3)
     patch = material("BO_romero_patch", srgb("#555769"), rough=0.9, sheen=0.5)
-    eye = material("BO_romero_eye", srgb("#0b0b0c"), rough=0.05, coat=1.0, coat_rough=0.02)
-    iris = material("BO_romero_iris", srgb("#2a2c3a"), rough=0.1, coat=1.0, coat_rough=0.03)
+    # BAD-1278: no mirror on the eye. A glossy eye showed the area lights as
+    # pale panes and the whiskers as ribs; its shine is the two round
+    # highlights, as in the svg.
+    eye = material("BO_romero_eye", srgb("#0b0b0c"), rough=0.6)
+    iris = material("BO_romero_iris", srgb("#2a2c3a"), rough=0.6)
+    for m in (eye, iris):
+        _, p = _principled(m)
+        p.inputs["Specular IOR Level"].default_value = 0.0
     glint = material("BO_romero_glint", (1, 1, 1, 1), rough=0.2, emission=(1, 1, 1, 1),
                      emission_strength=2.0)
     for m in (fur, face, pink):
@@ -978,21 +1020,292 @@ def romero_materials(M):
     return M
 
 
-def romero_head_geo():
-    spine = [rp(24, 66), rp(32, 65), rp(44, 62), rp(58, 56), rp(74, 55), rp(82, 58)]
-    r = [(4, 4, 4), (8, 7, 7), (16, 16, 17), (25, 25, 28), (21, 21, 24), (9, 9, 10)]
-    rad = [tuple(v * RS for v in t) for t in r]
-    g = Geo()
-    vs, fs = loft(spine, rad, n=24, ring=36, cap0=0.004, cap1=0.006)
-    g.add((vs, fs))
-    # grey crown, cream face: by where the face sits on the head
-    for i, f in enumerate(fs):
-        c = sum((vs[k] for k in f), Vector()) / len(f)
-        px = c.x / RS + 60.0
-        py = 150.0 - c.z / RS
-        cut = 44.0 - max(0.0, 50.0 - px) * 0.55
-        g.mats[i] = 0 if py < cut else 1
-    return g
+# BAD-1278: the head and neck are one smooth surface. The old head was a
+# loft (a tube along a spine with linearly blended radii): the radius kinks
+# at every control ring gave hard creases, its back end was a small ring
+# closed by a fan cap (the dent and pinched ridge at the back of the skull),
+# its underside hung into the body as a pointed funnel, and the cap colour
+# was set per face (the zigzag). Now a few soft blobs (metaball ellipsoids:
+# cranium, snout, cheeks, neck, and a hidden copy of the body for the neck
+# to flow into) are polygonised once into a dense mesh; the colours are
+# painted by the shader from the rest position, so every edge is smooth.
+
+ROMERO_BODY = ((60.0, 108.0), (28.0, 27.0, 30.0))     # svg centre, half sizes (svg units)
+# (svg x, svg y, side offset svg units, half sizes x/y/z svg units, stiffness, tilt deg)
+ROMERO_BLOBS = [
+    (61.0, 57.0, 0.0, (28.0, 25.0, 26.0), 2.8, 0.0),       # cranium
+    (37.0, 63.5, 0.0, (15.0, 11.0, 9.5), 2.6, 12.0),       # snout
+    (26.5, 66.0, 0.0, (7.0, 6.8, 6.2), 2.6, 0.0),          # snout tip
+    (47.0, 66.0, 9.0, (11.0, 10.0, 10.0), 2.6, 0.0),       # cheek
+    (47.0, 66.0, -9.0, (11.0, 10.0, 10.0), 2.6, 0.0),
+    (60.0, 108.0, 0.0, (26.9, 25.9, 28.8), 7.0, 0.0),      # body copy (hidden)
+]
+MB_THRESH = 0.6
+
+
+def romero_body_dist(p):
+    """Ellipsoid distance of world point p from Romero's body (1 = on it)."""
+    (bx, by), (rx, ry, rz) = ROMERO_BODY
+    c = rp(bx, by)
+    d = p - c
+    return math.sqrt((d.x / (rx * RS)) ** 2 + (d.y / (ry * RS)) ** 2 + (d.z / (rz * RS)) ** 2)
+
+
+def romero_head_mesh(name, coll, res=0.0011):
+    """Head + neck as one mesh in rest world space, from ROMERO_BLOBS.
+    Blender's metaball field is s * (1 - (d/R)^2)^3, so a lone element's
+    surface sits at sqrt(1 - (t/s)^(1/3)) of its radius. Built 10x up and
+    scaled back: metaball resolution has a floor of a few millimetres."""
+    K = 10.0
+    mb = bpy.data.metaballs.new(name + "_blobs")
+    mb.resolution = mb.render_resolution = res * K
+    mb.threshold = MB_THRESH
+    for x, y, side, ext, stiff, tilt in ROMERO_BLOBS:
+        f = math.sqrt(1.0 - (MB_THRESH / stiff) ** (1.0 / 3.0))
+        e = mb.elements.new()
+        e.type = "ELLIPSOID"
+        e.co = rp(x, y, side * RS) * K
+        e.stiffness = stiff
+        big = max(ext)
+        e.radius = big * RS * K / f
+        e.size_x, e.size_y, e.size_z = (v / big for v in ext)
+        e.rotation = Matrix.Rotation(math.radians(tilt), 3, "Y").to_quaternion()
+    tmp = bpy.data.objects.new(name + "_blobs", mb)
+    bpy.context.scene.collection.objects.link(tmp)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp)
+    bpy.data.metaballs.remove(mb)
+    me.name = name
+    me.transform(Matrix.Scale(1.0 / K, 4))
+    # drop the deep inside of the body: the hidden copy (at 0.96 of the
+    # body, under the subdivided body's skin) and the neck's flare out of it
+    # stay, so the open edge lies well inside
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if romero_body_dist(v.co) < 0.95], context="VERTS")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    rest = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+    rest.data.foreach_set("vector", [c for v in me.vertices for c in v.co])
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    return ob
+
+
+def _mix_rgb(nt, fac, a, b):
+    mx = nt.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    ins = {s.identifier: s for s in mx.inputs}
+    for key, val in (("A_Color", a), ("B_Color", b)):
+        if isinstance(val, tuple):
+            ins[key].default_value = val
+        else:
+            nt.links.new(val, ins[key])
+    if isinstance(fac, float):
+        ins["Factor_Float"].default_value = fac
+    else:
+        nt.links.new(fac, ins["Factor_Float"])
+    return [s for s in mx.outputs if s.identifier == "Result_Color"][0]
+
+
+def _math(nt, op, a, b=None, clamp=False):
+    n = nt.nodes.new("ShaderNodeMath")
+    n.operation = op
+    n.use_clamp = clamp
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, float):
+            n.inputs[i].default_value = v
+        else:
+            nt.links.new(v, n.inputs[i])
+    return n.outputs[0]
+
+
+def _ramp(nt, val, lo, hi, out_lo=0.0, out_hi=1.0):
+    """smoothstep of val from lo..hi to out_lo..out_hi."""
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.interpolation_type = "SMOOTHSTEP"
+    mr.inputs["From Min"].default_value = lo
+    mr.inputs["From Max"].default_value = hi
+    mr.inputs["To Min"].default_value = out_lo
+    mr.inputs["To Max"].default_value = out_hi
+    nt.links.new(val, mr.inputs["Value"])
+    return mr.outputs["Result"]
+
+
+def _ell_dist(nt, pos, center, radii, rot=None):
+    """Ellipsoid distance of the shading point from center (1 = on it);
+    rot: the ellipsoid's axes as a rotation (Euler)."""
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.vector_type = "TEXTURE"
+    mp.inputs["Location"].default_value = center
+    if rot is not None:
+        mp.inputs["Rotation"].default_value = rot
+    mp.inputs["Scale"].default_value = radii
+    nt.links.new(pos, mp.inputs["Vector"])
+    ln = nt.nodes.new("ShaderNodeVectorMath")
+    ln.operation = "LENGTH"
+    nt.links.new(mp.outputs["Vector"], ln.inputs[0])
+    return ln.outputs["Value"]
+
+
+# lower edge of the grey cap, from the svg (romero.svg's fur clip path in
+# svg units): x -> y. In front of x 44 the edge runs up over the brow.
+ROMERO_CAP_EDGE = [(34.0, 22.0), (44.0, 37.5), (50.0, 40.2), (64.0, 40.6), (81.0, 44.0),
+                   (92.0, 46.8), (100.0, 49.0)]
+
+
+def romero_head_material(M, eyes, blush):
+    """Cream face, grey cap with a smooth edge, grey neck into the body, dark
+    eye patches and a pink blush, all painted from the rest position."""
+    m = material("BO_romero_head", srgb("#eee8dc"), rough=0.875, sheen=0.9,
+                 sheen_tint=(0.9, 0.9, 0.94, 1.0), sheen_rough=0.5)
+    nt, p = _principled(m)
+    p.inputs["Subsurface Weight"].default_value = 0.12
+    p.inputs["Subsurface Radius"].default_value = (0.6, 0.25, 0.2)
+    # a short scatter: at the default scale light runs ~3 cm under the skin
+    # and the buried eyeballs show through as dark smudges
+    p.inputs["Subsurface Scale"].default_value = 0.004
+    at = nt.nodes.new("ShaderNodeAttribute")
+    at.attribute_type = "GEOMETRY"
+    at.attribute_name = "rest"
+    pos = at.outputs["Vector"]
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(pos, sep.inputs[0])
+    # cap: z above the edge curve z_cut(x)
+    x0, x1 = ROMERO_CAP_EDGE[0][0], ROMERO_CAP_EDGE[-1][0]
+    y0, y1 = 20.0, 50.0
+    u = _ramp(nt, sep.outputs["X"], (x0 - 60) * RS, (x1 - 60) * RS)
+    mr = u.node
+    mr.interpolation_type = "LINEAR"
+    fc = nt.nodes.new("ShaderNodeFloatCurve")
+    cv = fc.mapping.curves[0]
+    pts = [((x - x0) / (x1 - x0), (y - y0) / (y1 - y0)) for x, y in ROMERO_CAP_EDGE]
+    cv.points[0].location = pts[0]
+    cv.points[1].location = pts[-1]
+    for q in pts[1:-1]:
+        cv.points.new(*q)
+    fc.mapping.clip_min_y = 0.0
+    fc.mapping.clip_max_y = 1.0
+    fc.mapping.update()
+    nt.links.new(u, fc.inputs["Value"])
+    zcut = _ramp(nt, fc.outputs["Value"], 0.0, 1.0, (150 - y0) * RS, (150 - y1) * RS)
+    zcut.node.interpolation_type = "LINEAR"
+    dz = _math(nt, "SUBTRACT", sep.outputs["Z"], zcut)
+    cap = _ramp(nt, dz, -0.0007, 0.0007)
+    # neck: grey where it leaves the body
+    (bx, by), (rx, ry, rz) = ROMERO_BODY
+    nd = _ell_dist(nt, pos, rp(bx, by), (rx * RS, ry * RS, rz * RS))
+    neck = _ramp(nt, nd, 1.10, 1.24, 1.0, 0.0)
+    grey = _math(nt, "MAXIMUM", cap, neck)
+    col = _mix_rgb(nt, grey, srgb("#eee8dc"), srgb("#7a7c8c"))
+    # eye patches, then blush
+    pm = None
+    for c, r, rot in eyes:
+        d = _ramp(nt, _ell_dist(nt, pos, c, r, rot), 0.84, 1.0, 1.0, 0.0)
+        pm = d if pm is None else _math(nt, "MAXIMUM", pm, d)
+    col = _mix_rgb(nt, pm, col, srgb("#555769"))
+    bm_ = None
+    for c, r in blush:
+        d = _ramp(nt, _ell_dist(nt, pos, c, r), 0.30, 1.0, 0.50, 0.0)
+        bm_ = d if bm_ is None else _math(nt, "MAXIMUM", bm_, d)
+    col = _mix_rgb(nt, bm_, col, srgb("#e8a0a8"))
+    nt.links.new(col, p.inputs["Base Color"])
+    M["rhead"] = m
+    return m
+
+
+# eyes (right eye; the left is its mirror image). Half width, half height
+# and depth of the dark eye; it is set into the head so only its front
+# EYE_OUT stands out of the skin, and what shows is about 0.8 of its size.
+EYE_A, EYE_B, EYE_C, EYE_OUT = 0.0205, 0.0230, 0.0110, 0.0042
+EYE_AIM, EYE_AZ, EYE_EL, EYE_FWD = (46.0, 57.0), 50.0, 4.0, 0.35
+LID_E, LID_ARC, LID_TILT = 0.44, 0.12, 0.10    # open lid edge (eye units)
+EYE_VIS = math.sqrt(1.0 - ((EYE_C - EYE_OUT) / EYE_C) ** 2)   # visible radius, eye units
+
+
+def romero_eye_frame(head):
+    """Centre and axes (u back, v up, n out) of the right eye, from the head's
+    smooth surface; n leans toward the front so he looks forward."""
+    az, el = math.radians(EYE_AZ), math.radians(EYE_EL)
+    d = Vector((-math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+    hit, nor = ray_to(head, rp(*EYE_AIM) + d * 0.3, -d)
+    n = (nor + Vector((-EYE_FWD, 0.0, 0.0))).normalized()
+    u = n.cross(Vector((0.0, 0.0, 1.0))).normalized()
+    if u.x < 0:
+        u = -u
+    v = n.cross(u)
+    if v.z < 0:
+        v = -v
+    return hit - n * (EYE_C - EYE_OUT), u, v, n
+
+
+def eye_point(fr, a, b, lift=0.0, scale=(1.0, 1.0, 1.0)):
+    """Point on the eye's surface at eye coords (a, b) (1 = the eye's edge),
+    lifted along the surface normal. Past the edge it tucks back in."""
+    c, u, v, n = fr
+    A, B, C = EYE_A * scale[0], EYE_B * scale[1], EYE_C * scale[2]
+    r2 = a * a + b * b
+    z = C * math.sqrt(1.0 - r2) if r2 < 1.0 else -C * 1.5 * (math.sqrt(r2) - 1.0)
+    g = Vector((a / A, b / B, max(z, 0.0) / (C * C) + 1e-9)).normalized()
+    nrm = u * g.x + v * g.y + n * g.z
+    return c + u * (a * A) + v * (b * B) + n * z + nrm * lift
+
+
+def eye_decal(fr, ca, cb, ra, rb, lift, rings=6, seg=32):
+    """A disc lying on the eye's surface (iris, highlight)."""
+    vs = [eye_point(fr, ca, cb, lift)]
+    fs = []
+    for k in range(1, rings + 1):
+        t = k / rings
+        for s in range(seg):
+            ph = 2 * math.pi * s / seg
+            vs.append(eye_point(fr, ca + ra * t * math.cos(ph), cb + rb * t * math.sin(ph), lift))
+    for s in range(seg):
+        fs.append((0, 1 + s, 1 + (s + 1) % seg))
+    for k in range(rings - 1):
+        for s in range(seg):
+            a = 1 + k * seg + s
+            b = 1 + k * seg + (s + 1) % seg
+            fs.append((a, a + seg, b + seg, b))
+    return vs, fs
+
+
+def eye_lid(fr, closed, nu=25, nv=11):
+    """Upper lid as a grid over the eye from its edge up past the top (where
+    it tucks into the head). First row: the cream lash line. Open: a soft
+    arch over the top third (sleepy); closed: over the whole eye."""
+    vs, fs, mats = [], [], []
+    for i in range(nu):
+        a = -1.25 + 2.5 * i / (nu - 1)
+        if closed:
+            e = -1.15 + 0.10 * (1 - a * a)
+        else:
+            # an arc over the top of the eye, its outer end (a > 0) a little
+            # lower than the inner one: sleepy and sweet, not a frown
+            e = EYE_VIS * (LID_E + LID_ARC * max(0.0, 1 - a * a) - LID_TILT * a)
+        rows = [e, e + 0.07] + [e + 0.07 + (1.35 - e - 0.07) * k / (nv - 2) for k in range(1, nv - 1)]
+        for b in rows:
+            # hug the eye, and past its visible edge dive under the skin, so
+            # the lid shape follows the eye's arc instead of sitting like a brow
+            r = math.sqrt(a * a + b * b) / EYE_VIS
+            lift = 0.0007 if r < 0.9 else 0.0007 - 0.006 * (r - 0.9)
+            vs.append(eye_point(fr, a, b, 0.0, (1.02, 1.02, 1.0)) + fr[3] * lift)
+    for i in range(nu - 1):
+        for k in range(nv - 1):
+            q = i * nv + k
+            fs.append((q, q + nv, q + nv + 1, q + 1))
+            mats.append(1 if k == 0 else 0)
+    return vs, fs, mats
+
+
+def mirror_y(vs):
+    return [Vector((p.x, -p.y, p.z)) for p in vs]
 
 
 def romero_tail_path():
@@ -1055,29 +1368,82 @@ def build_romero(M):
         return ob
 
     F, FACE, PINK = M["rfur"], M["rface"], M["rpink"]
-    PATCH = M["rpatch"]
 
     # ---- body, belly, head
-    part("ROMERO_body", single(ellipsoid(bc, (28 * RS, 27 * RS, 30 * RS), seg=28, rings=16)),
-         [F], "body")
+    body = part("ROMERO_body", single(ellipsoid(bc, (28 * RS, 27 * RS, 30 * RS), seg=28, rings=16)),
+                [F], "body")
     belly = part("ROMERO_belly", single(ellipsoid(bc + Vector((-0.038, 0, -0.004)),
                                                  (0.030, 0.034, 0.050), seg=28, rings=16)),
                  [FACE], "body")
-    head = part("ROMERO_head", romero_head_geo(), [F, FACE], "head")
+    # head and neck: one smooth skinned mesh. Weighted to the body bone where
+    # it leaves the body and to the head bone from the jaw up, so the neck
+    # bends with the head in the poses (no new bones).
+    head = romero_head_mesh("ROMERO_head", coll)
+    hg = head.vertex_groups.new(name="head")
+    bg_ = head.vertex_groups.new(name="body")
+    for v in head.data.vertices:
+        wb = 1.0 - min(1.0, max(0.0, (romero_body_dist(v.co) - 1.0) / 0.20))
+        wb = wb * wb * (3 - 2 * wb)
+        if wb < 1.0:
+            hg.add([v.index], 1.0 - wb, "REPLACE")
+        if wb > 0.0:
+            bg_.add([v.index], wb, "REPLACE")
+    am = head.modifiers.new("Armature", "ARMATURE")
+    am.object = arm
+    head.parent = arm
+    tag(head, "romero_head")
+    bpy.context.view_layer.update()
+
+    # eyes: frames first (the patches and blush in the head's shader need them)
+    fr_r = romero_eye_frame(head)
+    patches, blush = [], []
+    for sgn in (-1, 1):
+        c, n = fr_r[0], fr_r[3]
+        pc = c + n * (EYE_C - EYE_OUT) + fr_r[1] * 0.0008
+        # a ring round the eye in the eye's own axes (the svg's patch is
+        # ~1.4x the eye); the left one is the mirror (u flipped keeps it a rotation)
+        ax = [Vector((a.x, sgn * a.y, a.z)) for a in fr_r[1:]]
+        if sgn < 0:
+            ax[0] = -ax[0]
+        rot = Matrix(ax).transposed().to_euler()
+        patches.append((Vector((pc.x, sgn * pc.y, pc.z)),
+                        (EYE_A * EYE_VIS * 1.42, EYE_B * EYE_VIS * 1.36, 0.016), rot))
+        bc_ = rp(55.0, 68.5, sgn * 0.040)
+        hit, _ = ray_to(head, bc_ + Vector((0.0, sgn * 0.2, 0.0)), Vector((0.0, -sgn, 0.0)))
+        blush.append((hit, (0.0140, 0.0140, 0.0095)))
+    head.data.materials.append(romero_head_material(M, patches, blush))
+
     # nose and mouth
     part("ROMERO_nose", single(ellipsoid(rp(22, 66.5), (0.0090, 0.0085, 0.0078), seg=16, rings=10)),
          [PINK], "head", subsurf=1)
-    bpy.context.view_layer.update()
-    mouth = Geo()
-    for sgn in (-1, 1):
-        pts = []
-        for x, y, yw in ((24.5, 71, 0.0), (28, 73.5, 0.0060), (33, 73, 0.0115), (37.5, 70, 0.0150)):
-            p = rp(x, y, sgn * yw)
-            o = p + Vector((-0.012, sgn * 0.004, -0.030))
-            hit, nor = ray_to(head, o, (p - o))
-            pts.append(hit + nor * 0.0004)
-        mouth.add(loft(pts, [(0.0007,) * 3] * 4, n=10, ring=6))
-    part("ROMERO_mouth", mouth, [M["ash"]], "head", subsurf=0)
+    # mouth: one small smile under the nose, lowest in the middle. A flat
+    # ribbon lying on the skin (wide along it, 0.2 mm proud), so it reads
+    # from the front and nothing juts out where it crosses the snout's
+    # profile; it tapers to nothing at the corners. Each point is pushed out
+    # from inside the snout onto the skin (a smooth curve, no notch).
+    sc = rp(33.0, 65.0)
+    n_m, seg_m = 41, 10
+    on = []
+    for i in range(n_m):
+        t = -1.0 + 2.0 * i / (n_m - 1)
+        p = rp(26.2 + 4.6 * t * t, 71.6 - 2.8 * t * t, 0.0088 * t)   # on the front of the snout, not under it
+        d = (p - sc).normalized()
+        on.append(ray_to(head, p + d * 0.05, -d))
+    mv, mf = [], []
+    for i, (hit, nor) in enumerate(on):
+        t = -1.0 + 2.0 * i / (n_m - 1)
+        tan = (on[min(i + 1, n_m - 1)][0] - on[max(i - 1, 0)][0]).normalized()
+        side = tan.cross(nor).normalized()
+        w = 0.00110 * math.sqrt(max(0.0, 1.0 - t ** 8))
+        for j in range(seg_m):
+            ang = 2 * math.pi * j / seg_m
+            mv.append(hit + side * (w * math.cos(ang)) + nor * (0.0001 * w / 0.0011 * math.sin(ang)
+                                                                 + 0.00012 * w / 0.0011 - 0.00002))
+    for i in range(n_m - 1):
+        for j in range(seg_m):
+            q, r_ = i * seg_m + j, i * seg_m + (j + 1) % seg_m
+            mf.append((q, r_, r_ + seg_m, q + seg_m))
+    part("ROMERO_mouth", single((mv, mf)), [M["ash"]], "head", subsurf=0)
     whisk = Geo()
     for sgn in (-1, 1):
         for dz, dy in ((0.004, 0.030), (-0.002, 0.036), (-0.008, 0.030)):
@@ -1099,52 +1465,33 @@ def build_romero(M):
              single(ellipsoid(c + n * 0.0026, (0.0150, 0.0150, 0.0050), rot=rot, seg=16, rings=8)),
              [PINK], "ear." + side, subsurf=1)
 
-    # ---- eyes: big ink eye, dark eye patch, glints, sleepy lid (shape key Closed)
+    # ---- eyes: dark eye set into the head, iris and two highlights lying on
+    # its surface, sleepy upper lid (shape key Closed). Built for the right
+    # eye and mirrored, so the two match exactly.
+    c, u, v, n = fr_r
+    eye_r = ellipsoid(c, (EYE_A, EYE_B, EYE_C), rot=Matrix((u, v, n)).transposed(), seg=32, rings=16)
+    k = EYE_VIS
+    decals = [("_iris", "riris", (0.15 * k, -0.22 * k, 0.56 * k, 0.56 * k), 0.00002),
+              ("_glint1", "rglint", (0.30 * k, 0.24 * k, 0.27 * k, 0.25 * k), 0.00006),
+              ("_glint2", "rglint", (-0.34 * k, -0.40 * k, 0.12 * k, 0.11 * k), 0.00006)]
+    lid0, lid1 = eye_lid(fr_r, False), eye_lid(fr_r, True)
     for side, sgn in (("L", -1), ("R", 1)):
-        az = math.radians(60.0)
-        tgt = rp(41, 56)
-        d = Vector((-math.cos(az), sgn * math.sin(az), 0.10)).normalized()
-        hit, nor = ray_to(head, tgt + d * 0.3, -d)
-        rot = frame_from_normal(nor)
-        ax, ay = rot.col[0], rot.col[1]
-        part("ROMERO_patch." + side,
-             single(ellipsoid(hit - nor * 0.0016, (0.0265, 0.0290, 0.0034), rot=rot, seg=24, rings=8)),
-             [PATCH], "head", subsurf=1)
-        c = hit - nor * 0.0060
-        part("ROMERO_eye." + side, single(ellipsoid(c, (0.0205, 0.0230, 0.0120), rot=rot, seg=24, rings=14)),
-             [M["reye"]], "head", subsurf=1)
-        ic = c + ay * -0.0035 + nor * 0.0004
-        part("ROMERO_eye." + side + "_iris",
-             single(ellipsoid(ic, (0.0135, 0.0150, 0.0122), rot=rot, seg=20, rings=12)),
-             [M["riris"]], "head", subsurf=1)
-        # glints sit on the eye surface: big upper right, small lower left
-        def on_eye(u, v):
-            a, b, cz = 0.0205, 0.0230, 0.0120
-            z = cz * math.sqrt(max(0.0, 1 - (u / a) ** 2 - (v / b) ** 2))
-            return c + ax * u + ay * v + nor * z
-        for (u, v, r) in ((0.0058, 0.0088, 0.0054), (-0.0062, -0.0090, 0.0024)):
-            part("ROMERO_eye." + side + "_glint%d" % (1 if r > 0.003 else 2),
-                 single(ellipsoid(on_eye(u, v), (r, r, r * 0.6), rot=rot, seg=20, rings=10)),
-                 [M["rglint"]], "head", subsurf=0)
-        # lids: dome covering the top third (open key) or the whole eye (closed key)
-        def lid_geo(closed):
-            if closed:
-                lrot = frame_from_normal((nor + Vector((0, 0, 0.35))).normalized())
-                vs, fs = hemisphere(c, 0.0250, lrot, seg=24, rings=8, cut=-0.30)
-            else:
-                vs, fs = hemisphere(c, 0.0250, frame_from_normal(Vector((0, 0, 1))),
-                                    seg=24, rings=8, cut=0.58)
-            # squash along the eye normal so the lid hugs the eyeball
-            return single(([c + (v - c) - nor * ((v - c).dot(nor) * 0.45) for v in vs], fs))
-        g0, g1 = lid_geo(False), lid_geo(True)
-        lid = make_mesh("ROMERO_eye." + side + "_lid", g0, [F], coll, subsurf=1)
+        fix = (lambda vs: vs) if sgn > 0 else mirror_y
+        part("ROMERO_eye." + side, single((fix(eye_r[0]), eye_r[1])), [M["reye"]], "head", subsurf=1)
+        for suffix, mat, (ca, cb, ra, rb), lift in decals:
+            vs, fs = eye_decal(fr_r, ca, cb, ra, rb, lift)
+            part("ROMERO_eye." + side + suffix, single((fix(vs), fs)), [M[mat]], "head", subsurf=0)
+        g0 = Geo()
+        g0.verts, g0.faces, g0.mats = fix(lid0[0]), list(lid0[1]), list(lid0[2])
+        lid = make_mesh("ROMERO_eye." + side + "_lid", g0, [F, M["bone"]], coll, subsurf=1)
         sol = lid.modifiers.new("Solidify", "SOLIDIFY")
-        sol.thickness = 0.0014
+        sol.thickness = 0.0012
+        sol.offset = 0.0
         lid.modifiers.move(len(lid.modifiers) - 1, 0)
         lid.shape_key_add(name="Basis", from_mix=False)
         sk = lid.shape_key_add(name="Closed", from_mix=False)
-        for i, v in enumerate(g1.verts):
-            sk.data[i].co = v
+        for i, p in enumerate(fix(lid1[0])):
+            sk.data[i].co = p
         fc = sk.driver_add("value")
         fc.driver.type = "AVERAGE"
         var = fc.driver.variables.new()
@@ -1238,10 +1585,37 @@ def build_romero(M):
     for v, w in ((-0.02, 0.28), (-0.20, 0.28)):
         tx.add(box(on_card(W * 0.24, H * v, 0.0016), (W * w, 0.0018, 0.0006), rot=brot))
     part("ROMERO_badge_text", tx, [M["ink"]], "body", subsurf=0)
-    left, right = on_card(-W * 0.3, H * 0.5), on_card(W * 0.3, H * 0.5)
-    path = [right, rp(52, 84, 0.036), rp(60, 80, 0.040), rp(70, 79, 0.0), rp(60, 80, -0.040),
-            rp(52, 84, -0.036), left]
-    part("ROMERO_lanyard", single(loft(path, [(0.0016,) * 3] * len(path), n=36, ring=6)),
+    # the cord: from inside the card up to the neck, once round the back of
+    # the neck lying on the skin, and back into the card. Ends buried in the
+    # card (no knobs); the loop is sampled evenly and its distance from the
+    # neck smoothed, so there is no join or kink at the back.
+    left, right = on_card(-W * 0.3, H * 0.30, 0.0), on_card(W * 0.3, H * 0.30, 0.0)
+    ax_x = rp(63, 0).x
+
+    def skin_r(phi, zz):
+        out = Vector((math.cos(phi), math.sin(phi), 0.0))
+        o = Vector((ax_x, 0.0, zz)) + out * 0.2
+        hits = []
+        for ob in (head, body):
+            try:
+                hits.append(ray_to(ob, o, -out)[0])
+            except RuntimeError:
+                pass
+        hit = min(hits, key=lambda h: (h - o).length)
+        return Vector((hit.x - ax_x, hit.y, 0.0)).length
+
+    nl = 41
+    phis = [math.radians(138.0 - 276.0 * i / (nl - 1)) for i in range(nl)]   # +Y front, round the back, -Y front
+    zs = [rp(0, 79.2 + 5.0 * ((1 - math.cos(ph)) / 2) ** 2).z for ph in phis]
+    rs = [skin_r(ph, zz) for ph, zz in zip(phis, zs)]
+    for _ in range(3):
+        rs = [rs[0]] + [max(rs[i], (rs[i - 1] + 2 * rs[i] + rs[i + 1]) / 4) for i in range(1, nl - 1)] + [rs[-1]]
+    loop = [Vector((ax_x + (r + 0.0018) * math.cos(ph), (r + 0.0018) * math.sin(ph), zz))
+            for ph, zz, r in zip(phis, zs, rs)]
+    path = [right, right.lerp(loop[0], 0.5) + nor * 0.002] + loop + [left.lerp(loop[-1], 0.5) + nor * 0.002, left]
+    # tube, not loft: loft's frame flips where the cord runs along Y, at the
+    # back, and pinched it (the kink)
+    part("ROMERO_lanyard", single(tube(path, 0.0016, 96, ring=8)),
          [M["red"]], "body", subsurf=0)
 
     # ---- tail: one skinned mesh, weights blend along the chain
