@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Damien, a small black cat, pushing the Bad Omen logo off a ledge">
+  <title>Damien - A Bad Omen project</title>
+  <rect width="800" height="500" fill="#24242d"/>
+
+  <!-- ledge -->
+  <rect x="0" y="372" width="610" height="7" fill="#4a4a57"/>
+
+  <!-- logo, tipping off the edge -->
+  <g transform="rotate(9 590 372)">
+    <text x="600" y="360" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" letter-spacing="1" fill="#ece8df" transform="translate(150 0)">Bad Omen</text>
+  </g>
+
+  <!-- Damien -->
+  <g transform="translate(70 0)">
+    <!-- tail -->
+    <path d="M118 352 C70 350 52 310 74 276 C84 260 104 262 104 278" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round"/>
+    <path d="M118 352 C70 350 52 310 74 276 C84 260 104 262 104 278" fill="none" stroke="#5b5b69" stroke-width="20" stroke-linecap="round" opacity="0.35"/>
+    <path d="M118 352 C70 350 52 310 74 276 C84 260 104 262 104 278" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round"/>
+
+    <!-- body -->
+    <ellipse cx="190" cy="326" rx="88" ry="50" fill="#000" stroke="#5b5b69" stroke-width="2"/>
+
+    <!-- back legs -->
+    <rect x="124" y="340" width="26" height="33" rx="11" fill="#000"/>
+    <rect x="166" y="344" width="24" height="29" rx="11" fill="#000"/>
+
+    <!-- the offending paw, reaching for the logo -->
+    <path d="M242 342 C282 344 306 340 332 328" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="336" cy="326" r="13" fill="#000" stroke="#5b5b69" stroke-width="2"/>
+    <rect x="228" y="340" width="24" height="33" rx="11" fill="#000"/>
+
+    <!-- ears -->
+    <path d="M196 214 L204 150 L250 192 Z" fill="#000" stroke="#5b5b69" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M290 192 L336 150 L344 214 Z" fill="#000" stroke="#5b5b69" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M206 186 L209 164 L226 180 Z" fill="#b23a48"/>
+    <path d="M314 180 L331 164 L334 186 Z" fill="#b23a48"/>
+
+    <!-- head, facing camera -->
+    <ellipse cx="270" cy="238" rx="84" ry="70" fill="#000" stroke="#5b5b69" stroke-width="2"/>
+
+    <!-- eyes: dead into the camera -->
+    <ellipse cx="236" cy="230" rx="23" ry="21" fill="#d9c937"/>
+    <ellipse cx="304" cy="230" rx="23" ry="21" fill="#d9c937"/>
+    <ellipse cx="236" cy="231" rx="4.5" ry="18" fill="#000"/>
+    <ellipse cx="304" cy="231" rx="4.5" ry="18" fill="#000"/>
+    <!-- flat lids: no remorse -->
+    <rect x="208" y="206" width="56" height="13" fill="#000"/>
+    <rect x="276" y="206" width="56" height="13" fill="#000"/>
+
+    <!-- nose and mouth -->
+    <path d="M263 260 L277 260 L270 268 Z" fill="#b23a48"/>
+    <path d="M270 268 L270 275 M270 275 Q258 283 249 276 M270 275 Q282 283 291 276" fill="none" stroke="#5b5b69" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- whiskers -->
+    <path d="M210 262 L160 252 M210 272 L158 276 M330 262 L380 252 M330 272 L382 276" stroke="#5b5b69" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- tagline -->
+  <text x="400" y="452" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-style="italic" fill="#8a8791">A Bad Omen project</text>
+</svg>
