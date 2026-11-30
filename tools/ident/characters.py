@@ -205,6 +205,38 @@ def loft(spine, radii, n=None, ring=16, cap0=0.0, cap1=0.0, side=Y, twist=0.0):
     return verts, faces
 
 
+def tube(points, r, n, ring=8, cap=0.0):
+    """Round tube through points (resampled to n), its section carried along
+    by parallel transport, so it never flips or twists (loft's frame does
+    where the path runs along its side axis). Rounded ends with cap > 0."""
+    pts = catmull(points, n)
+    tan = [(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(n)]
+    a = Vector((0, 0, 1)) if abs(tan[0].z) < 0.9 else Vector((1, 0, 0))
+    a = (a - tan[0] * a.dot(tan[0])).normalized()
+    verts, faces = [], []
+    for i in range(n):
+        if i:
+            a = (a - tan[i] * a.dot(tan[i])).normalized()
+        b = tan[i].cross(a)
+        for j in range(ring):
+            ang = 2 * math.pi * j / ring
+            verts.append(pts[i] + (a * math.cos(ang) + b * math.sin(ang)) * r)
+    for i in range(n - 1):
+        for j in range(ring):
+            q, w = i * ring + j, i * ring + (j + 1) % ring
+            faces.append((q, w, w + ring, q + ring))
+    c0 = len(verts)
+    verts.append(pts[0] - tan[0] * cap)
+    for j in range(ring):
+        faces.append((c0, (j + 1) % ring, j))
+    c1 = len(verts)
+    verts.append(pts[-1] + tan[-1] * cap)
+    base = (n - 1) * ring
+    for j in range(ring):
+        faces.append((c1, base + j, base + (j + 1) % ring))
+    return verts, faces
+
+
 def ellipsoid(center, radii, rot=None, seg=16, rings=10):
     """UV ellipsoid as (verts, faces)."""
     rot = rot or Matrix.Identity(3)
@@ -969,8 +1001,14 @@ def romero_materials(M):
     pink = material("BO_romero_pink", srgb("#e8a0a8"), rough=0.5, coat=0.25, coat_rough=0.3)
     tail = material("BO_romero_tail", srgb("#d9aeb0"), rough=0.55, coat=0.2, coat_rough=0.3)
     patch = material("BO_romero_patch", srgb("#555769"), rough=0.9, sheen=0.5)
-    eye = material("BO_romero_eye", srgb("#0b0b0c"), rough=0.05, coat=1.0, coat_rough=0.02)
-    iris = material("BO_romero_iris", srgb("#2a2c3a"), rough=0.1, coat=1.0, coat_rough=0.03)
+    # BAD-1278: no mirror on the eye. A glossy eye showed the area lights as
+    # pale panes and the whiskers as ribs; its shine is the two round
+    # highlights, as in the svg.
+    eye = material("BO_romero_eye", srgb("#0b0b0c"), rough=0.6)
+    iris = material("BO_romero_iris", srgb("#2a2c3a"), rough=0.6)
+    for m in (eye, iris):
+        _, p = _principled(m)
+        p.inputs["Specular IOR Level"].default_value = 0.0
     glint = material("BO_romero_glint", (1, 1, 1, 1), rough=0.2, emission=(1, 1, 1, 1),
                      emission_strength=2.0)
     for m in (fur, face, pink):
@@ -995,13 +1033,12 @@ def romero_materials(M):
 ROMERO_BODY = ((60.0, 108.0), (28.0, 27.0, 30.0))     # svg centre, half sizes (svg units)
 # (svg x, svg y, side offset svg units, half sizes x/y/z svg units, stiffness, tilt deg)
 ROMERO_BLOBS = [
-    (61.0, 53.5, 0.0, (28.0, 25.0, 24.5), 4.0, 0.0),       # cranium
+    (61.0, 57.0, 0.0, (28.0, 25.0, 26.0), 2.8, 0.0),       # cranium
     (37.0, 63.5, 0.0, (15.0, 11.0, 9.5), 2.6, 12.0),       # snout
     (26.5, 66.0, 0.0, (7.0, 6.8, 6.2), 2.6, 0.0),          # snout tip
     (47.0, 66.0, 9.0, (11.0, 10.0, 10.0), 2.6, 0.0),       # cheek
     (47.0, 66.0, -9.0, (11.0, 10.0, 10.0), 2.6, 0.0),
-    (64.0, 80.0, 0.0, (17.0, 16.5, 10.0), 2.6, 0.0),       # neck
-    (60.0, 108.0, 0.0, (26.9, 25.9, 28.8), 10.0, 0.0),     # body copy (hidden)
+    (60.0, 108.0, 0.0, (26.9, 25.9, 28.8), 7.0, 0.0),      # body copy (hidden)
 ]
 MB_THRESH = 0.6
 
@@ -1101,11 +1138,14 @@ def _ramp(nt, val, lo, hi, out_lo=0.0, out_hi=1.0):
     return mr.outputs["Result"]
 
 
-def _ell_dist(nt, pos, center, radii):
-    """Ellipsoid distance of the shading point from center (1 = on it)."""
+def _ell_dist(nt, pos, center, radii, rot=None):
+    """Ellipsoid distance of the shading point from center (1 = on it);
+    rot: the ellipsoid's axes as a rotation (Euler)."""
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.vector_type = "TEXTURE"
     mp.inputs["Location"].default_value = center
+    if rot is not None:
+        mp.inputs["Rotation"].default_value = rot
     mp.inputs["Scale"].default_value = radii
     nt.links.new(pos, mp.inputs["Vector"])
     ln = nt.nodes.new("ShaderNodeVectorMath")
@@ -1166,8 +1206,8 @@ def romero_head_material(M, eyes, blush):
     col = _mix_rgb(nt, grey, srgb("#eee8dc"), srgb("#7a7c8c"))
     # eye patches, then blush
     pm = None
-    for c, r in eyes:
-        d = _ramp(nt, _ell_dist(nt, pos, c, r), 0.86, 1.0, 1.0, 0.0)
+    for c, r, rot in eyes:
+        d = _ramp(nt, _ell_dist(nt, pos, c, r, rot), 0.84, 1.0, 1.0, 0.0)
         pm = d if pm is None else _math(nt, "MAXIMUM", pm, d)
     col = _mix_rgb(nt, pm, col, srgb("#555769"))
     bm_ = None
@@ -1247,7 +1287,7 @@ def eye_lid(fr, closed, nu=25, nv=11):
         else:
             # a little lower toward the nose (a < 0) than at the outer corner,
             # so from the front the lids sit level, not raised like a frown
-            e = EYE_VIS * (0.28 + 0.06 * max(0.0, 1 - a * a) + 0.10 * a)
+            e = EYE_VIS * (0.50 + 0.04 * max(0.0, 1 - a * a) + 0.08 * a)
         rows = [e, e + 0.07] + [e + 0.07 + (1.35 - e - 0.07) * k / (nv - 2) for k in range(1, nv - 1)]
         for b in rows:
             vs.append(eye_point(fr, a, b, 0.0, (1.04, 1.04, 1.0)) + fr[3] * 0.0007)
@@ -1354,8 +1394,15 @@ def build_romero(M):
     patches, blush = [], []
     for sgn in (-1, 1):
         c, n = fr_r[0], fr_r[3]
-        pc = c + n * (EYE_C - EYE_OUT) + fr_r[1] * 0.0015
-        patches.append((Vector((pc.x, sgn * pc.y, pc.z)), (0.0245, 0.0215, 0.0275)))
+        pc = c + n * (EYE_C - EYE_OUT) + fr_r[1] * 0.0008
+        # a ring round the eye in the eye's own axes (the svg's patch is
+        # ~1.4x the eye); the left one is the mirror (u flipped keeps it a rotation)
+        ax = [Vector((a.x, sgn * a.y, a.z)) for a in fr_r[1:]]
+        if sgn < 0:
+            ax[0] = -ax[0]
+        rot = Matrix(ax).transposed().to_euler()
+        patches.append((Vector((pc.x, sgn * pc.y, pc.z)),
+                        (EYE_A * EYE_VIS * 1.42, EYE_B * EYE_VIS * 1.36, 0.016), rot))
         bc_ = rp(55.0, 68.5, sgn * 0.040)
         hit, _ = ray_to(head, bc_ + Vector((0.0, sgn * 0.2, 0.0)), Vector((0.0, -sgn, 0.0)))
         blush.append((hit, (0.0140, 0.0140, 0.0095)))
@@ -1364,16 +1411,19 @@ def build_romero(M):
     # nose and mouth
     part("ROMERO_nose", single(ellipsoid(rp(22, 66.5), (0.0090, 0.0085, 0.0078), seg=16, rings=10)),
          [PINK], "head", subsurf=1)
-    # mouth: one small smile under the nose, lowest in the middle
+    # mouth: one small smile under the nose, lowest in the middle. A smooth
+    # curve, each point pushed out from inside the snout onto the skin, so
+    # it has no notch; round ends tucked a little into the skin.
     pts = []
-    for x, y, yw in ((32.5, 70.6, -0.0098), (30.0, 71.9, -0.0074), (27.8, 72.6, -0.0040),
-                     (26.8, 72.8, 0.0), (27.8, 72.6, 0.0040), (30.0, 71.9, 0.0074),
-                     (32.5, 70.6, 0.0098)):
-        p = rp(x, y, yw)
-        o = p + Vector((-0.020, yw * 0.6, -0.020))
-        hit, nor = ray_to(head, o, (p - o))
-        pts.append(hit + nor * 0.0004)
-    part("ROMERO_mouth", single(loft(pts, [(0.0008,) * 3] * len(pts), n=24, ring=6)),
+    sc = rp(33.0, 65.0)
+    for i in range(21):
+        t = -1.0 + 2.0 * i / 20
+        p = rp(26.9 + 5.2 * t * t, 72.7 - 2.0 * t * t, 0.0095 * t)
+        d = (p - sc).normalized()
+        hit, nor = ray_to(head, p + d * 0.05, -d)
+        pts.append(hit + nor * (0.0003 - 0.0004 * t ** 8))
+    # tube, not loft: loft's frame flips where a path runs along Y (a notch)
+    part("ROMERO_mouth", single(tube(pts, 0.00085, 41, ring=8, cap=0.0008)),
          [M["ash"]], "head", subsurf=0)
     whisk = Geo()
     for sgn in (-1, 1):
@@ -1516,25 +1566,37 @@ def build_romero(M):
     for v, w in ((-0.02, 0.28), (-0.20, 0.28)):
         tx.add(box(on_card(W * 0.24, H * v, 0.0016), (W * w, 0.0018, 0.0006), rot=brot))
     part("ROMERO_badge_text", tx, [M["ink"]], "body", subsurf=0)
-    left, right = on_card(-W * 0.3, H * 0.5), on_card(W * 0.3, H * 0.5)
-    # round the neck it lies on the skin (neck or body, whichever is outside)
-    def on_skin(p):
-        out = Vector((p.x - rp(62, 0).x, p.y, 0.0)).normalized()
-        o = p + out * 0.2
+    # the cord: from inside the card up to the neck, once round the back of
+    # the neck lying on the skin, and back into the card. Ends buried in the
+    # card (no knobs); the loop is sampled evenly and its distance from the
+    # neck smoothed, so there is no join or kink at the back.
+    left, right = on_card(-W * 0.3, H * 0.30, 0.0), on_card(W * 0.3, H * 0.30, 0.0)
+    ax_x = rp(63, 0).x
+
+    def skin_r(phi, zz):
+        out = Vector((math.cos(phi), math.sin(phi), 0.0))
+        o = Vector((ax_x, 0.0, zz)) + out * 0.2
         hits = []
         for ob in (head, body):
             try:
-                hits.append(ray_to(ob, o, -out))
+                hits.append(ray_to(ob, o, -out)[0])
             except RuntimeError:
                 pass
-        hit, nor = min(hits, key=lambda h: (h[0] - o).length)
-        return hit + nor * 0.0018
+        hit = min(hits, key=lambda h: (h - o).length)
+        return Vector((hit.x - ax_x, hit.y, 0.0)).length
 
-    ring = catmull([rp(x, y, w) for x, y, w in (
-        (52, 84, 0.036), (60, 80.5, 0.041), (67, 79.5, 0.028), (71, 79, 0.0), (67, 79.5, -0.028),
-        (60, 80.5, -0.041), (52, 84, -0.036))], 31)
-    path = [right] + [on_skin(q) for q in ring] + [left]
-    part("ROMERO_lanyard", single(loft(path, [(0.0016,) * 3] * len(path), n=48, ring=6)),
+    nl = 41
+    phis = [math.radians(138.0 - 276.0 * i / (nl - 1)) for i in range(nl)]   # +Y front, round the back, -Y front
+    zs = [rp(0, 79.2 + 5.0 * ((1 - math.cos(ph)) / 2) ** 2).z for ph in phis]
+    rs = [skin_r(ph, zz) for ph, zz in zip(phis, zs)]
+    for _ in range(3):
+        rs = [rs[0]] + [max(rs[i], (rs[i - 1] + 2 * rs[i] + rs[i + 1]) / 4) for i in range(1, nl - 1)] + [rs[-1]]
+    loop = [Vector((ax_x + (r + 0.0018) * math.cos(ph), (r + 0.0018) * math.sin(ph), zz))
+            for ph, zz, r in zip(phis, zs, rs)]
+    path = [right, right.lerp(loop[0], 0.5) + nor * 0.002] + loop + [left.lerp(loop[-1], 0.5) + nor * 0.002, left]
+    # tube, not loft: loft's frame flips where the cord runs along Y, at the
+    # back, and pinched it (the kink)
+    part("ROMERO_lanyard", single(tube(path, 0.0016, 96, ring=8)),
          [M["red"]], "body", subsurf=0)
 
     # ---- tail: one skinned mesh, weights blend along the chain
