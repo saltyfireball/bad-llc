@@ -1,7 +1,8 @@
 # Executed by romero_render.py (shares its globals). Shots for BAD-1197:
-# turnaround sheet, hero, poses (neutral / wave / faint) and the avatar.
+# turnaround sheet, hero, poses (neutral / wave / faint) and the avatar;
+# "close" (BAD-1278) adds three head close-ups for review only.
 W, H = 720, 900
-what = [a for a in argv if a in ("turn", "hero", "poses", "avatar")] or ["turn", "hero", "poses", "avatar"]
+what = [a for a in argv if a in ("turn", "hero", "poses", "avatar", "close")] or ["turn", "hero", "poses", "avatar"]
 
 if "turn" in what:
     pose("neutral")
@@ -35,3 +36,14 @@ if "avatar" in what:
     # square face crop: head fills the frame, looking a little toward camera
     aim((-0.55, -0.17, 0.226), (-0.045, 0.0, 0.216), 105)
     shot("romero_avatar.png", (1024, 1024))
+
+if "close" in what:
+    # BAD-1278 review close-ups (not for the site; only on request):
+    # back of the head, the neck from the side, the eyes from the front
+    pose("neutral")
+    aim((0.50, -0.16, 0.27), (0.0, 0.0, 0.19), 100)
+    shot("romero_close_back.png", (1200, 1200))
+    aim((0.03, -0.60, 0.175), (0.005, 0.0, 0.168), 120)
+    shot("romero_close_neck.png", (1200, 1200))
+    aim((-0.60, 0.0, 0.215), (-0.04, 0.0, 0.207), 150)
+    shot("romero_close_eyes.png", (1200, 1200))
