@@ -850,7 +850,7 @@ CAT_POSES = {
 }
 
 
-def cat_geo(P):
+def cat_geo(P, include_tail=True):
     g = Geo()
     sp = P["spine"]
     # body: neck -> chest -> ribs -> loin -> haunch
@@ -885,9 +885,10 @@ def cat_geo(P):
         rad = [(r0 * 0.8, r0 * 1.1, r0 * 1.1), (r0 * 0.5,) * 3, (0.011,) * 3,
                (0.014, 0.011, 0.010)]
         g.add(loft(pts, rad, n=10, ring=10, cap0=0.006, cap1=0.012))
-    # tail
-    g.add(loft(P["tail"], [(0.020,) * 3, (0.012,) * 3, (0.011,) * 3, (0.010,) * 3, (0.009,) * 3],
-               n=16, ring=10, cap0=0.004, cap1=0.012))
+    # The still variant can supply a curve tail; ident keeps its original mesh.
+    if include_tail:
+        g.add(loft(P["tail"], [(0.020,) * 3, (0.012,) * 3, (0.011,) * 3, (0.010,) * 3, (0.009,) * 3],
+                   n=16, ring=10, cap0=0.004, cap1=0.012))
     # eyes (material 1): almonds on the face front
     for sgn in (-1, 1):
         g.add(place(ellipsoid((-0.026, sgn * 0.020, 0.010), (0.004, 0.0075, 0.0045),
@@ -1124,4 +1125,5 @@ def main():
         review()
 
 
-main()
+if __name__ == "__main__":
+    main()
