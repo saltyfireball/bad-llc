@@ -310,7 +310,7 @@ def raven_parts(prefix="raven"):
 
 
 RAVEN_NOTES = (
-    "<!-- Raven, Director of Omens. viewBox 0 0 120 150, faces left.\n"
+    "<!-- Draven the raven, Director of Omens. viewBox 0 0 120 150, faces left.\n"
     "     Feet grip at the bottom centre (60,150): place that point on the ring top.\n"
     "     Size: 0.85x (102 x 127.5 eye units) on the 240 eye. #raven-halo is the\n"
     "     lighter field behind him; keep it out of anything that animates the bird. -->"
@@ -400,7 +400,7 @@ def main():
         IMG / "eye.svg": svg(240, 240, EYE_NOTES + eye_parts(), "Bad Omen eye"),
         IMG / "raven.svg": svg(RV_W, RV_H, RAVEN_NOTES + raven_defs() + raven_halo()
                                + raven_parts(),
-                               "A raven wearing a Director of Omens badge"),
+                               "Draven, a raven wearing a Director of Omens badge"),
         IMG / "wordmark.svg": wordmark()[0],
         IMG / "favicon.svg": favicon(),
         IMG / "grain.svg": grain(),

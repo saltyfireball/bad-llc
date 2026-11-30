@@ -19,6 +19,7 @@ and `media-src 'self'`.
 | `portrait-core.js`, `portrait.js`, `portrait.css` | The living portrait: a still that breathes, blinks and follows the cursor (see below) |
 | `portrait-demo/` | A made-up face baked in the portrait format (H.264 clips and WebP atlases), to try it with |
 | `VOICE.md` | How Bad Omen copy sounds, and what it never says |
+| `CHARACTERS.md` | The animals on record: Draven the raven, Damien the cat, Romero the opossum |
 | `fonts/` | Pirata One, Geist, Geist Mono, Spectral (all OFL, licenses beside them) |
 | `ident/` | The studio ident: a 9-second video, its poster, and the CSS and JS that play it. Optional |
 
@@ -93,7 +94,7 @@ page `portrait-demo/index.html` is a working example. To rebuild its art, run
 
 `ident/` holds the Bad Omen production logo: `ident.webm` (VP9 + Opus),
 `ident.mp4` (H.264 + AAC), `ident-poster.jpg`, and `ident.css` + `ident.js`
-to play it. A raven walks under a ladder. The rest follows. 9 seconds,
+to play it. Draven the raven walks under a ladder. The rest follows. 9 seconds,
 1920x1080. How it is made: `tools/ident/BEATS.md` in the bad-llc repo.
 
 Load `ident/ident.css` after `tokens.css` and `ident/ident.js` with `defer`,
@@ -102,7 +103,7 @@ then put this where it goes:
     <figure class="bo-ident">
       <video muted playsinline controls preload="metadata" width="1920" height="1080"
         poster="kit/v1/ident/ident-poster.jpg"
-        aria-label="Studio ident. A raven walks under a ladder. The rest follows.">
+        aria-label="Studio ident. Draven the raven walks under a ladder. The rest follows.">
         <source src="kit/v1/ident/ident.webm" type="video/webm">
         <source src="kit/v1/ident/ident.mp4" type="video/mp4">
       </video>

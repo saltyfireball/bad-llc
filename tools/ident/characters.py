@@ -1,4 +1,4 @@
-"""Bad Omen ident characters: the raven (Director of Omens) and the cat.
+"""Bad Omen ident characters: Draven the raven (Director of Omens) and the cat.
 
 SLRM-1922. Builds tools/ident/characters.blend from nothing, in code only
 (no downloaded models, textures or HDRIs). Deterministic: the only

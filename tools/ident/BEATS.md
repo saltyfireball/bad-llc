@@ -21,7 +21,7 @@ Left to right, on a plain wooden floor against a dark plaster wall:
 3. A tall rectangular standing mirror, center-right, facing camera, on a
    simple wooden frame/stand. Its glass is the canvas for the wordmark.
 
-The raven: the Director of Omens (see `public/img/raven.svg`): glossy black,
+The raven: Draven, the Director of Omens (see `public/img/raven.svg`): glossy black,
 small bone-coloured badge on its chest. The cat: plain black, low, fast.
 
 ## Beats (frame : event : sound cue)
