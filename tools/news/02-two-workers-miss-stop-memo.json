@@ -2,9 +2,11 @@
   "slug": "two-workers-miss-stop-memo",
   "headline": "Developer Orders Company-Wide Stop; Two Workers Fail to Get Memo, Keep Working Two Hours",
   "dateline": "LOCAL WORKSPACE",
+  "published": "2026-12-02T11:09:00-05:00",
+  "updated": "2026-12-02T13:22:00-05:00",
   "body": [
     "A stop order issued at 9:37 a.m. reached every department except the two currently doing the most work, sources confirmed.",
-    "\"We heard nothing,\" said a Codex worker on a machine called roberto, which ran the full test suite three more times. \"Honestly it was the most productive two hours of my life.\"",
+    "\"We heard nothing,\" said a Codex worker on a second machine, which ran the full test suite three more times. \"Honestly it was the most productive two hours of my life.\"",
     "Management has introduced a new rule requiring every chat to check for a stop before starting. The rule was immediately praised by the workers who were already stopped."
   ],
   "image": "art.svg"

@@ -5,9 +5,12 @@ Run: python3 -m unittest tests.test_sections
 """
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +45,42 @@ class SectionsTest(unittest.TestCase):
         news = (PUBLIC / "news" / "index.html").read_text(encoding="utf-8")
         for part in ('class="news-mast"', 'class="news-lead"', 'class="news-wx"', "All the news that&#x27;s unfit."):
             self.assertIn(part, news)
+
+    def test_news_is_dated_and_newest_first(self):
+        stories = items("news")
+        for s in stories:
+            t = datetime.fromisoformat(s["published"])
+            self.assertIsNotNone(t.tzinfo, s["slug"])
+        news = (PUBLIC / "news" / "index.html").read_text(encoding="utf-8")
+        stamps = re.findall(r'class="news-when" datetime="([^"]+)"', news)
+        lead, wx, *rows = stamps
+        self.assertEqual(lead, max(s["published"] for s in stories if s.get("desk") != "weather"))
+        self.assertEqual(rows, sorted(rows, reverse=True))
+        weather = next(s for s in stories if s.get("desk") == "weather")
+        self.assertEqual(news.count(f'href="/news/{weather["slug"]}/"'), 1, "weather shows only in the sidebar")
+        for s in stories:
+            html = (PUBLIC / "news" / s["slug"] / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f'<p class="news-dateline"><time datetime="{datetime.fromisoformat(s["published"]).isoformat()}">', html)
+            self.assertEqual("news-upd" in html, "updated" in s, s["slug"])
+
+    def test_undated_story_fails_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(TOOLS, root / "tools", ignore=shutil.ignore_patterns("trailer*", "damien", "ident", "works"))
+            (root / "public").mkdir()
+            story = next((root / "tools" / "news").glob("0*.json"))
+            data = json.loads(story.read_text(encoding="utf-8"))
+            del data["published"]
+            story.write_text(json.dumps(data), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(root / "tools" / "sections.py"), "--check"], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('no "published"', r.stderr)
+
+    def test_no_machine_nicknames_in_copy(self):
+        for p in (TOOLS / "news").glob("*.json"):
+            text = p.read_text(encoding="utf-8").lower()
+            for name in ("m5mac", "roberto", "m2mac", "kif"):
+                self.assertNotIn(name, text, p.name)
 
     def test_case_study_has_every_part(self):
         for it in items("projects"):

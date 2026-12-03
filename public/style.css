@@ -955,6 +955,21 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
   color: var(--bo-red);
   filter: brightness(1.6);
 }
+.news-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+.news-when {
+  font: .6875rem/1.3 var(--bo-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--bo-ash-lt);
+}
+.news-wx-by .news-when { margin-left: .5rem; }
+.news-dateline {
+  margin-top: 1rem;
+  font: .75rem/1.5 var(--bo-mono);
+  letter-spacing: .14em;
+  color: var(--bo-ash-lt);
+}
+.news-upd { margin-left: .5rem; color: var(--bo-bone); text-transform: uppercase; }
 .news-front { display: grid; gap: 2rem; padding: 2rem 0 0; }
 @media (min-width: 56em) {
   .news-front { grid-template-columns: 2fr 1fr; gap: 2.5rem; }
