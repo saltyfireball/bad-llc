@@ -100,7 +100,11 @@ so when swapping a video give the new file a new name (`trailer-v3.mp4`) and poi
 Weather box, with a page per story (BAD-1399). Like Our work, the pages come from data:
 
 - `tools/projects/NN-SLUG.json` is one project, `tools/news/NN-SLUG.json` one story. The number sets
-  the order. The first story leads unless one says `"lead": true`; `"desk": "weather"` fills the box.
+  the order of projects. Every story needs `"published"`, an ISO 8601 time with its America/New_York
+  offset (`"2026-12-03T09:27:00-05:00"`; `-04:00` in summer), or the build stops (BAD-1400). An
+  optional `"updated"` in the same form adds "Updated 2:14 PM" after the dateline. Stories run newest
+  first and the newest leads unless one says `"lead": true`; `"desk": "weather"` fills the box and
+  shows only there.
 - `tools/projects/_page.json` and `tools/news/_page.json` hold each section's own copy.
 - Art is `public/projects/SLUG/art.svg` or `public/news/SLUG/art.svg`. Without one the page shows the
   section's `placeholder.svg`. The current art is placeholder drawings from `tools/placeholder_art.py`;

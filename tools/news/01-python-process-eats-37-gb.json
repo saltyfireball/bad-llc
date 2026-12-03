@@ -1,7 +1,8 @@
 {
   "slug": "python-process-eats-37-gb",
   "headline": "Local Python Process Eats 37 GB of RAM, Reportedly \"Still Hungry\"",
-  "dateline": "THE M5MAC",
+  "dateline": "THE HOME OFFICE",
+  "published": "2026-12-03T11:52:00-05:00",
   "body": [
     "A search server that was asked to \"keep a few things handy\" consumed the entire memory of its host machine on Tuesday, according to an out-of-memory report obtained by Bad News.",
     "\"It started with one database connection,\" said a swap file, speaking on condition of anonymity because it was 95% full. \"Then it opened another. And another. Nobody stopped it.\"",

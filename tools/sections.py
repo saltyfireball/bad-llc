@@ -2,11 +2,14 @@
 """Build the Projects and Bad News pages (BAD-1399) from data files.
 
     tools/projects/NN-SLUG.json   one project: name, pitch, problem, solution, results, quote
-    tools/news/NN-SLUG.json       one story: headline, dateline, body (paragraphs)
+    tools/news/NN-SLUG.json       one story: headline, dateline, published, body (paragraphs)
     tools/*/_page.json            the section's own copy (intro line, masthead, tagline, desk)
 
-The file name sets the order. The first story is the lead unless a story says "lead": true, and the
-story with "desk": "weather" fills the Weather box. Art is public/projects/SLUG/art.svg (or
+Projects run in file name order. Every story needs "published", an ISO 8601 date and time with its
+America/New_York offset ("2026-12-03T09:27:00-05:00"), or the build stops; an optional "updated" in
+the same form adds "Updated 2:14 PM" after the dateline. Stories run newest first, the newest is the
+lead unless a story says "lead": true, and the story with "desk": "weather" fills the Weather box
+(and only that box). Art is public/projects/SLUG/art.svg (or
 public/news/SLUG/art.svg); without one the page uses the section's placeholder, so a new project or
 story needs only its JSON file. Then:
 
@@ -18,7 +21,9 @@ deploy.sh runs this before it publishes. Stdlib only. ASCII only; page copy is U
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import site_chrome as site
 from site_chrome import e
@@ -28,12 +33,56 @@ PUBLIC = ROOT / "public"
 
 # A result that starts with a number shows the number big: "84,000 requests served".
 METRIC = re.compile(r"^(\$?[\d][\d,.]*(?:%|/hour| GB)?)\s+(.*)$")
+NEWSROOM = ZoneInfo("America/New_York")
+
+
+def stamp(path, s, key):
+    """The story's `key` time as an aware datetime; stops the build when it is missing or not New York time."""
+    raw = s.get(key)
+    if raw is None and key == "published":
+        sys.exit(f"{path.relative_to(ROOT)}: no \"published\" (add an ISO 8601 time such as 2026-12-03T09:27:00-05:00)")
+    try:
+        t = datetime.fromisoformat(raw)
+    except (TypeError, ValueError):
+        sys.exit(f"{path.relative_to(ROOT)}: \"{key}\" is not an ISO 8601 date and time: {raw!r}")
+    if t.tzinfo is None or t.utcoffset() != t.astimezone(NEWSROOM).utcoffset():
+        sys.exit(f"{path.relative_to(ROOT)}: \"{key}\" needs its America/New_York offset: {raw!r}")
+    return t
+
+
+def clock(t):
+    return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+
+
+def dateline_time(s):
+    """THURSDAY, DECEMBER 3, 2026 \u00b7 9:27 AM ET, plus Updated 2:14 PM when the story has an update."""
+    t = s["_published"]
+    text = f"{t:%A, %B} {t.day}, {t.year} \u00b7 {clock(t)} ET".upper()
+    out = f'<time datetime="{t.isoformat()}">{text}</time>'
+    if s.get("_updated"):
+        u = s["_updated"]
+        out += f' <span class="news-upd">Updated <time datetime="{u.isoformat()}">{clock(u)}</time></span>'
+    return out
+
+
+def card_time(s):
+    t = s["_published"]
+    return f'<time class="news-when" datetime="{t.isoformat()}">{t:%b} {t.day} \u00b7 {clock(t)}</time>'
 
 
 def load(kind):
     folder = ROOT / "tools" / kind
     page = json.loads((folder / "_page.json").read_text(encoding="utf-8"))
-    items = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("[!_]*.json"))]
+    items = []
+    for p in sorted(folder.glob("[!_]*.json")):
+        item = json.loads(p.read_text(encoding="utf-8"))
+        if kind == "news":
+            item["_published"] = stamp(p, item, "published")
+            if "updated" in item:
+                item["_updated"] = stamp(p, item, "updated")
+        items.append(item)
+    if kind == "news":
+        items.sort(key=lambda s: s["_published"], reverse=True)
     return page, items
 
 
@@ -152,12 +201,12 @@ def masthead(page, level="h1"):
 def news_index(page, items):
     lead = next((s for s in items if s.get("lead")), items[0])
     weather = next((s for s in items if s.get("desk") == "weather"), None)
-    rest = [s for s in items if s is not lead]
+    rest = [s for s in items if s is not lead and s is not weather]
     rows = "\n".join(
         f"""      <li class="news-row">
         <a href="/news/{e(s['slug'])}/">
           <img src="{art('news', s)}" alt="" width="320" height="180" loading="lazy">
-          <span class="news-dl">{e(s['dateline'])}</span>
+          <span class="news-meta"><span class="news-dl">{e(s['dateline'])}</span> {card_time(s)}</span>
           <span class="news-hl">{e(s['headline'])}</span>
         </a>
       </li>"""
@@ -167,7 +216,7 @@ def news_index(page, items):
     if weather:
         wx = f"""    <aside class="news-wx" aria-labelledby="wx-h">
       <p class="news-wx-k" id="wx-h">{e(page['desk'][1][0])}</p>
-      <p class="news-wx-by">{e(page['desk'][1][1])}</p>
+      <p class="news-wx-by">{e(page['desk'][1][1])} {card_time(weather)}</p>
       <img src="{art('news', weather)}" alt="" width="320" height="180">
       <p class="news-wx-hl"><a href="/news/{e(weather['slug'])}/">{e(weather['headline'])}</a></p>
       <p>{e(weather['body'][0])}</p>
@@ -180,7 +229,7 @@ def news_index(page, items):
     <article class="news-lead">
       <a class="news-lead-link" href="/news/{e(lead['slug'])}/">
         <img src="{art('news', lead)}" alt="" width="320" height="180">
-        <span class="news-dl">{e(lead['dateline'])}</span>
+        <span class="news-meta"><span class="news-dl">{e(lead['dateline'])}</span> {card_time(lead)}</span>
         <h2 class="news-lead-hl">{e(lead['headline'])}</h2>
       </a>
       <p>{e(lead['body'][0])}</p>
@@ -210,6 +259,7 @@ def story_page(page, items, i):
 {masthead(page, level="p")}
   <article class="news-story">
     <h1 class="news-story-hl">{e(s['headline'])}</h1>
+    <p class="news-dateline">{dateline_time(s)}</p>
     <figure class="news-story-art"><img src="{art('news', s)}" alt="" width="320" height="180"></figure>
     <div class="news-body">
 {chr(10).join(paras)}
