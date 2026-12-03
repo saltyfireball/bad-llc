@@ -10,11 +10,13 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
 <meta property="og:title" content="Peanut Index Up 12% as Corvid Demand Surges · Bad News">
@@ -29,16 +31,23 @@
 <body class="work-page news-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/">Our work</a></li>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/news/" aria-current="page">Bad News</a></li>
-    <li><a href="/#services">Services</a></li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
   </ul></nav>
 </header>
 
 <main id="main" class="news">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/news/">Bad News</a></li>
+    <li><span aria-current="page">Story</span></li>
+  </ol></nav>
   <header class="news-mast">
     <p class="news-title"><a href="/news/">BAD NEWS</a></p>
     <p class="news-tag">All the news that&#x27;s unfit.</p>
@@ -48,19 +57,46 @@
   <article class="news-story">
     <h1 class="news-story-hl">Peanut Index Up 12% as Corvid Demand Surges</h1>
     <p class="news-dateline"><time datetime="2026-12-03T10:15:00-05:00">THURSDAY, DECEMBER 3, 2026 · 10:15 AM ET</time></p>
-    <figure class="news-story-art"><img src="/news/peanut-index-up-12/art.svg" alt="" width="320" height="180"></figure>
+    <figure class="news-story-art"><img src="/news/peanut-index-up-12/art.svg" alt="The Crow anchoring at a news desk with a peanut chart behind" width="320" height="180"></figure>
     <div class="news-body">
       <p><span class="news-dl">MARKETS.</span> Shares of peanuts rallied on Thursday after a backyard on the East Coast reported unusually high crow traffic near the fence.</p>
       <p>Bottle caps traded flat. A single foil gum wrapper briefly reached a valuation of three peanuts before a correction.</p>
       <p>&quot;Shiny goods remain a strong hold,&quot; said the Crow, who also anchors this network and has been asked to disclose that.</p>
     </div>
   </article>
+  <section class="section more" aria-labelledby="more-h">
+    <p class="kicker" id="more-h"><span>03</span> More bad news</p>
+    <ul class="more-list">
+      <li class="more-card">
+        <a href="/news/smart-home-lights-off-3am/">
+          <img src="/news/smart-home-lights-off-3am/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-03T06:12:00-05:00">Dec 3 · 6:12 AM</time>
+          <span class="more-hl">Smart Home Turns Lights Off at 3 A.M. &quot;To See What Happens&quot;</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/opossum-plays-dead-live/">
+          <img src="/news/opossum-plays-dead-live/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-02T23:48:00-05:00">Dec 2 · 11:48 PM</time>
+          <span class="more-hl">Opossum Field Reporter Plays Dead During Live Shot, Again</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/ai-assistant-closes-20-opens-21/">
+          <img src="/news/ai-assistant-closes-20-opens-21/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-02T14:31:00-05:00">Dec 2 · 2:31 PM</time>
+          <span class="more-hl">AI Assistant Closes 20 Tickets, Opens 21; Experts Call It &quot;Growth&quot;</span>
+        </a>
+      </li>
+    </ul>
+  </section>
   <p class="work-back section pager"><a class="btn btn-line" href="/news/python-process-eats-37-gb/" rel="prev">Previous</a> <a class="btn btn-solid" href="/news/">Front page</a> <a class="btn btn-line" href="/news/smart-home-lights-off-3am/" rel="next">Next</a></p>
 </main>
 
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>All the news that&#x27;s unfit.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">

@@ -13,7 +13,11 @@ lead unless a story says "lead": true, and the story with "desk": "weather" fill
 public/news/SLUG/art.svg); without one the page uses the section's placeholder, so a new project or
 story needs only its JSON file. Then:
 
-    python3 tools/sections.py            write public/projects/** and public/news/**
+It also writes public/feed.xml (RSS for Bad News), public/404.html, and the generated parts of the
+hand-made public/index.html: the header, the Bad News and Projects teasers and the footer links, each
+between <!-- NAME --> and <!-- /NAME --> markers (BAD-1402).
+
+    python3 tools/sections.py            write public/projects/**, public/news/** and the pages above
     python3 tools/sections.py --check    exit 1 if the committed pages are stale (tests use this)
 
 deploy.sh runs this before it publishes. Stdlib only. ASCII only; page copy is UTF-8 in the JSON.
@@ -22,6 +26,8 @@ import json
 import re
 import sys
 from datetime import datetime
+from email.utils import format_datetime
+from html import escape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -94,6 +100,50 @@ def art(kind, item):
     return f"/{kind}/placeholder.svg"
 
 
+LABEL = re.compile(r'aria-label="([^"]*)"')
+
+
+def alt(kind, item, title):
+    """Alt text for an item's art: the drawing's own aria-label, or a plain line when it has none."""
+    url = art(kind, item)
+    if url != f"/{kind}/placeholder.svg":
+        m = LABEL.search((PUBLIC / url.lstrip("/")).read_text(encoding="utf-8")[:2000])
+        if m:
+            return m.group(1)
+    return f"Illustration for {title}"
+
+
+def crumbs(kind, label, here):
+    return f"""  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/{kind}/">{label}</a></li>
+    <li><span aria-current="page">{here}</span></li>
+  </ol></nav>
+"""
+
+
+def more(kind, items, i, title, n=3):
+    """The next n items after this one (wrapping round), as small cards: 'More bad news' / 'More projects'."""
+    pool = [it for it in items[i + 1:] + items[:i] if it.get("desk") != "weather"][:n]
+    cards = []
+    for it in pool:
+        name = it.get("headline") or it["name"]
+        when = f"\n          {card_time(it)}" if kind == "news" else ""
+        cards.append(f"""      <li class="more-card">
+        <a href="/{kind}/{e(it['slug'])}/">
+          <img src="{art(kind, it)}" alt="" width="320" height="180" loading="lazy">{when}
+          <span class="more-hl">{e(name)}</span>
+        </a>
+      </li>""")
+    return f"""  <section class="section more" aria-labelledby="more-h">
+    <p class="kicker" id="more-h"><span>{len(pool):02d}</span> {title}</p>
+    <ul class="more-list">
+{chr(10).join(cards)}
+    </ul>
+  </section>
+"""
+
+
 def metric(text):
     m = METRIC.match(text)
     if m:
@@ -151,11 +201,11 @@ def project_page(page, items, i):
     results = "\n".join(f"      <li>{metric(r)}</li>" for r in p["results"])
     body = f"""
 <main id="main">
-  <header class="work-hero cs-hero">
+{crumbs("projects", "Projects", f"Case study {i + 1:02d}")}  <header class="work-hero cs-hero">
     <p class="hero-pre">Case study {i + 1:02d}</p>
     <h1 class="cs-title">{e(p['name'])}</h1>
     <p class="work-tag">{e(p['pitch'])}</p>
-    <figure class="cs-art"><img src="{art('projects', p)}" alt="" width="320" height="180"></figure>
+    <figure class="cs-art"><img src="{art('projects', p)}" alt="{e(alt('projects', p, p['name']))}" width="320" height="180"></figure>
   </header>
 
   <section class="section cs-section" id="problem" aria-labelledby="problem-h">
@@ -181,7 +231,7 @@ def project_page(page, items, i):
       <figcaption>&mdash; {e(p['quote']['who'])}</figcaption>
     </figure>
   </section>
-{pager("projects", items, i, "All projects")}</main>
+{more("projects", items, i, "More projects")}{pager("projects", items, i, "All projects")}</main>
 """
     desc = f"{p['name']}: {p['pitch']}"
     return site.head(f"{p['name']} \u00b7 Projects \u00b7 Bad Omen", desc, base, art("projects", p),
@@ -199,9 +249,7 @@ def masthead(page, level="h1"):
 
 
 def news_index(page, items):
-    lead = next((s for s in items if s.get("lead")), items[0])
-    weather = next((s for s in items if s.get("desk") == "weather"), None)
-    rest = [s for s in items if s is not lead and s is not weather]
+    lead, weather, rest = front(items)
     rows = "\n".join(
         f"""      <li class="news-row">
         <a href="/news/{e(s['slug'])}/">
@@ -256,32 +304,164 @@ def story_page(page, items, i):
     paras += [f"      <p>{e(b)}</p>" for b in s["body"][1:]]
     body = f"""
 <main id="main" class="news">
-{masthead(page, level="p")}
+{crumbs("news", "Bad News", "Story")}{masthead(page, level="p")}
   <article class="news-story">
     <h1 class="news-story-hl">{e(s['headline'])}</h1>
     <p class="news-dateline">{dateline_time(s)}</p>
-    <figure class="news-story-art"><img src="{art('news', s)}" alt="" width="320" height="180"></figure>
+    <figure class="news-story-art"><img src="{art('news', s)}" alt="{e(alt('news', s, s['headline']))}" width="320" height="180"></figure>
     <div class="news-body">
 {chr(10).join(paras)}
     </div>
   </article>
-{pager("news", items, i, "Front page")}</main>
+{more("news", items, i, "More bad news")}{pager("news", items, i, "Front page")}</main>
 """
     desc = f"{s['headline']}. {page['masthead']}: {page['tagline']}"
     return site.head(f"{s['headline']} \u00b7 Bad News", desc, base, art("news", s),
                      body_class="work-page news-page", scripts=(), current="/news/") + body + site.foot(e(page["tagline"]))
 
 
+def front(items):
+    """The front page's pick: the lead, the weather story, and the rest newest first."""
+    lead = next((s for s in items if s.get("lead")), items[0])
+    weather = next((s for s in items if s.get("desk") == "weather"), None)
+    return lead, weather, [s for s in items if s is not lead and s is not weather]
+
+
+def home_news(page, items):
+    """The Bad News block on the home page: the lead, three more headlines and the Cat's weather."""
+    lead, weather, rest = front(items)
+    heads = "\n".join(
+        f"""          <li><a href="/news/{e(s['slug'])}/">{card_time(s)} <span class="home-hl">{e(s['headline'])}</span></a></li>"""
+        for s in rest[:3]
+    )
+    wx = ""
+    if weather:
+        wx = f"""        <p class="home-wx"><span class="news-wx-k">{e(page['desk'][1][0])}</span> <a href="/news/{e(weather['slug'])}/">{e(weather['headline'])}</a> <span class="home-wx-by">{e(page['desk'][1][1])}</span></p>
+"""
+    return f"""  <section class="section home-news" id="news" aria-labelledby="news-h">
+    <p class="kicker"><span>01</span> Bad News</p>
+    <h2 id="news-h">{e(page['masthead'])} <span class="home-news-tag">{e(page['tagline'])}</span></h2>
+    <div class="home-news-grid">
+      <article class="news-lead">
+        <a class="news-lead-link" href="/news/{e(lead['slug'])}/">
+          <img src="{art('news', lead)}" alt="" width="320" height="180">
+          <span class="news-meta"><span class="news-dl">{e(lead['dateline'])}</span> {card_time(lead)}</span>
+          <h3 class="news-lead-hl">{e(lead['headline'])}</h3>
+        </a>
+        <p>{e(lead['body'][0])}</p>
+      </article>
+      <div class="home-news-side">
+        <p class="home-side-k">Also breaking</p>
+        <ul class="home-heads">
+{heads}
+        </ul>
+{wx}      </div>
+    </div>
+    <p class="home-all"><a class="btn btn-solid" href="/news/">The whole front page</a> <a class="btn btn-line" href="/feed.xml">RSS feed</a></p>
+  </section>
+"""
+
+
+def home_projects(items, n=6):
+    """The case study strip on the home page."""
+    cards = "\n".join(
+        f"""        <li class="card work-card">
+          <a class="work-card-link" href="/projects/{e(p['slug'])}/">
+            <img src="{art('projects', p)}" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study {i:02d}</span>
+            <h3>{e(p['name'])}</h3>
+            <p>{e(p['pitch'])}</p>
+          </a>
+        </li>"""
+        for i, p in enumerate(items[:n], 1)
+    )
+    return f"""    <ul class="cards proj-cards home-proj">
+{cards}
+    </ul>
+    <p class="proj-all"><a class="btn btn-solid" href="/projects/">All {len(items)} case studies</a></p>
+"""
+
+
+def home(news_page, stories, projects):
+    """The hand-made home page with its generated parts (header, teasers, footer links) brought up to date."""
+    html = (PUBLIC / "index.html").read_text(encoding="utf-8")
+    html = site.splice(html, "site:nav", site.nav())
+    html = site.splice(html, "home:news", home_news(news_page, stories))
+    html = site.splice(html, "home:projects", home_projects(projects))
+    return site.splice(html, "site:foot-nav", "  " + site.foot_nav() + "\n")
+
+
+def lost(projects):
+    """The 404 page. Served at any depth, so every link is root-relative."""
+    museum = next((p for p in projects if p["slug"] == "404-museum"), None)
+    exhibit = ""
+    if museum:
+        exhibit = f"""  <p class="lost-museum">This page has been moved to the <a href="/projects/{e(museum['slug'])}/">{e(museum['name'])}</a>, where it is very happy.</p>
+"""
+    body = f"""
+<main id="main" class="hero lost">
+  <div class="mark" aria-hidden="true">
+    <img src="/img/raven.svg" alt="" width="120" height="150">
+  </div>
+  <p class="hero-pre">Error 404</p>
+  <h1>This page was a bad omen.</h1>
+  <p class="hero-lede">It&rsquo;s gone now.</p>
+{exhibit}  <p class="hero-cta">
+    <a class="btn btn-solid" href="/">Back to safety</a>
+    <a class="btn btn-line" href="/news/">Bad News</a>
+    <a class="btn btn-line" href="/projects/">Projects</a>
+  </p>
+</main>
+"""
+    return site.head("Gone \u00b7 Bad Omen", "This page was a bad omen. It's gone now.", "/404", "/img/og.png",
+                     body_class="lost-page", scripts=(), robots="noindex") + body + site.foot("Nothing to see here. Literally.")
+
+
+def feed(page, items):
+    """RSS 2.0 for Bad News, newest first, from the same story files."""
+    def x(t):
+        return escape(str(t), quote=False)
+    entries = []
+    for s in items:
+        url = f"{site.SITE}/news/{s['slug']}/"
+        entries.append(f"""  <item>
+    <title>{x(s['headline'])}</title>
+    <link>{url}</link>
+    <guid isPermaLink="true">{url}</guid>
+    <pubDate>{format_datetime(s['_published'])}</pubDate>
+    <description>{x(s['body'][0])}</description>
+  </item>""")
+    newest = max(s.get("_updated") or s["_published"] for s in items)
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Bad News from Bad Omen</title>
+  <link>{site.SITE}/news/</link>
+  <description>{x(page['tagline'])}</description>
+  <language>en-us</language>
+  <lastBuildDate>{format_datetime(newest)}</lastBuildDate>
+  <atom:link href="{site.SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+{chr(10).join(entries)}
+</channel>
+</rss>
+"""
+
+
 def build():
     out = {}
-    page, items = load("projects")
-    out[PUBLIC / "projects" / "index.html"] = projects_index(page, items)
-    for i, p in enumerate(items):
-        out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, items, i)
-    page, items = load("news")
+    news_page, items = load("news")
+    page, projects = load("projects")
+    out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
+    for i, p in enumerate(projects):
+        out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)
+    page = news_page
     out[PUBLIC / "news" / "index.html"] = news_index(page, items)
     for i, s in enumerate(items):
         out[PUBLIC / "news" / s["slug"] / "index.html"] = story_page(page, items, i)
+    out[PUBLIC / "feed.xml"] = feed(page, items)
+    out[PUBLIC / "404.html"] = lost(projects)
+    if (PUBLIC / "index.html").is_file():
+        out[PUBLIC / "index.html"] = home(page, items, projects)
     return out
 
 

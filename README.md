@@ -1,6 +1,6 @@
 # bad-llc
 
-The landing page for https://bad.llc, home of Bad Omen: one static page, hosted on Cloudflare Pages.
+The site for https://bad.llc, home of Bad Omen: static pages (home, Projects, Bad News, Our work), hosted on Cloudflare Pages.
 
 Everything in this repo ends up public. Keep hostnames, IPs, internal URLs, secrets, private details and licensed assets out of it. Art is hand-made SVG; fonts are OFL and self-hosted, with their licenses in `public/kit/v1/fonts/`.
 
@@ -112,5 +112,24 @@ Weather box, with a page per story (BAD-1399). Like Our work, the pages come fro
 
 A new project or story is one JSON file: `deploy.sh` rebuilds the pages before it publishes. Run
 `python3 tools/sections.py` and commit the pages too, since `tests/test_sections.py` fails when they are
-stale. The top bar nav on every generated page lives in `tools/site_chrome.py`, shared with
-`tools/works.py`.
+stale.
+
+## Getting around (BAD-1402)
+
+Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and
+Contact) and the same links again in the footer, plus the RSS feed. Both live in `tools/site_chrome.py`.
+On a phone `public/nav.js` turns the header list into a Menu button (Escape closes it); without
+JavaScript the links wrap under the mark.
+
+`tools/sections.py` also writes:
+
+- the home page's generated parts, between marker comments in the hand-made `public/index.html`:
+  `site:nav` (the header), `home:news` (the lead, three more headlines, the Cat's weather),
+  `home:projects` (the first six case studies) and `site:foot-nav`. Edit the rest of the page by hand;
+  leave what sits between the markers to the script.
+- `public/feed.xml`, RSS for Bad News from the same story files, newest first.
+- `public/404.html`, with links home and to the sections.
+
+Story and case study pages get a breadcrumb back to their section and three "More bad news" or
+"More projects" links (the next three, wrapping round; never the weather). The art's own `aria-label`
+is its alt text on those pages.

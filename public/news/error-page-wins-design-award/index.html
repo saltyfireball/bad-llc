@@ -10,11 +10,13 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
 <meta property="og:title" content="Local Error Page Wins Design Award, Still Cannot Be Found · Bad News">
@@ -29,16 +31,23 @@
 <body class="work-page news-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/">Our work</a></li>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/news/" aria-current="page">Bad News</a></li>
-    <li><a href="/#services">Services</a></li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
   </ul></nav>
 </header>
 
 <main id="main" class="news">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/news/">Bad News</a></li>
+    <li><span aria-current="page">Story</span></li>
+  </ol></nav>
   <header class="news-mast">
     <p class="news-title"><a href="/news/">BAD NEWS</a></p>
     <p class="news-tag">All the news that&#x27;s unfit.</p>
@@ -48,18 +57,45 @@
   <article class="news-story">
     <h1 class="news-story-hl">Local Error Page Wins Design Award, Still Cannot Be Found</h1>
     <p class="news-dateline"><time datetime="2026-12-01T07:03:00-05:00">TUESDAY, DECEMBER 1, 2026 · 7:03 AM ET</time></p>
-    <figure class="news-story-art"><img src="/news/error-page-wins-design-award/art.svg" alt="" width="320" height="180"></figure>
+    <figure class="news-story-art"><img src="/news/error-page-wins-design-award/art.svg" alt="A trophy next to an empty frame that says 404" width="320" height="180"></figure>
     <div class="news-body">
       <p><span class="news-dl">ARTS.</span> A 404 page widely considered the best of the year won a major design award Monday, organizers said, though no one has been able to locate it to hand it the trophy.</p>
       <p>&quot;It was right here,&quot; said a judge, refreshing.</p>
     </div>
   </article>
+  <section class="section more" aria-labelledby="more-h">
+    <p class="kicker" id="more-h"><span>03</span> More bad news</p>
+    <ul class="more-list">
+      <li class="more-card">
+        <a href="/news/python-process-eats-37-gb/">
+          <img src="/news/python-process-eats-37-gb/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-03T11:52:00-05:00">Dec 3 · 11:52 AM</time>
+          <span class="more-hl">Local Python Process Eats 37 GB of RAM, Reportedly &quot;Still Hungry&quot;</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/peanut-index-up-12/">
+          <img src="/news/peanut-index-up-12/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-03T10:15:00-05:00">Dec 3 · 10:15 AM</time>
+          <span class="more-hl">Peanut Index Up 12% as Corvid Demand Surges</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/smart-home-lights-off-3am/">
+          <img src="/news/smart-home-lights-off-3am/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-03T06:12:00-05:00">Dec 3 · 6:12 AM</time>
+          <span class="more-hl">Smart Home Turns Lights Off at 3 A.M. &quot;To See What Happens&quot;</span>
+        </a>
+      </li>
+    </ul>
+  </section>
   <p class="work-back section pager"><a class="btn btn-line" href="/news/crows-leave-shiny-things-back/" rel="prev">Previous</a> <a class="btn btn-solid" href="/news/">Front page</a></p>
 </main>
 
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>All the news that&#x27;s unfit.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">

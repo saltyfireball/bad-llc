@@ -1016,3 +1016,110 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .news-page .pager { padding-left: 0; padding-right: 0; }
 .news-wx-by { margin-top: -.4rem; font: .6875rem/1.4 var(--bo-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bo-ash-lt); }
 .proj-all { margin-top: 1.5rem; }
+
+/* ---------- Site header, footer links, teasers (BAD-1402) ----------
+   The header and footer links come from tools/site_chrome.py; the home page's teasers from
+   tools/sections.py. On a phone nav.js turns the list into a Menu button. */
+
+.topbar { position: relative; z-index: 5; }
+.topbar-mark { display: inline-flex; align-items: center; gap: .55rem; padding: .35rem 0; }
+.topbar-mark img { width: 2rem; height: 2rem; }
+.topbar-nav a { display: inline-block; padding: .55rem 0; }
+.topbar-menu { display: none; }
+.foot-site { margin-top: var(--bo-space-5); }
+.foot-site a { display: inline-block; padding: .35rem 0; }
+
+@media (max-width: 47.99em) {
+  .has-menu .topbar-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--bo-ash);
+    background: transparent;
+    color: var(--bo-bone);
+    font: .75rem/1 var(--bo-mono);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .has-menu .topbar-menu:hover,
+  .has-menu.is-open .topbar-menu { border-color: var(--bo-bone); }
+  .topbar-menu-icon,
+  .topbar-menu-icon::before,
+  .topbar-menu-icon::after { display: block; width: 1rem; height: 2px; background: currentColor; }
+  .topbar-menu-icon { position: relative; }
+  .topbar-menu-icon::before,
+  .topbar-menu-icon::after { content: ""; position: absolute; left: 0; }
+  .topbar-menu-icon::before { top: -5px; }
+  .topbar-menu-icon::after { top: 5px; }
+  .is-open .topbar-menu-icon { background: transparent; }
+  .is-open .topbar-menu-icon::before { top: 0; transform: rotate(45deg); }
+  .is-open .topbar-menu-icon::after { top: 0; transform: rotate(-45deg); }
+  .has-menu .topbar-nav { display: none; flex-basis: 100%; }
+  .has-menu.is-open .topbar-nav { display: block; }
+  .has-menu .topbar-nav ul { flex-direction: column; gap: 0; border-top: 1px solid var(--bo-line); }
+  .has-menu .topbar-nav li { border-bottom: 1px solid var(--bo-line); }
+  .has-menu .topbar-nav a { display: block; padding: 1rem .25rem; font-size: .875rem; }
+}
+
+/* The Staff room band now follows Services, not the hero: one full section gap above it. */
+.section + .staff { padding-top: var(--bo-section); }
+
+/* Breadcrumbs on story and case study pages */
+.crumbs { max-width: var(--bo-wrap); margin: 0 auto; padding: .75rem var(--bo-gut) 0; }
+.news .crumbs { padding-left: 0; padding-right: 0; }
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: .75rem/1.4 var(--bo-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--bo-ash-lt);
+}
+.crumbs li + li::before { content: "/"; margin: 0 .6rem; color: var(--bo-ash); }
+.crumbs a { display: inline-block; padding: .4rem 0; color: var(--bo-bone); }
+.crumbs span { display: inline-block; padding: .4rem 0; }
+
+/* More bad news / More projects */
+.more-list { display: grid; gap: 1.5rem 2rem; }
+@media (min-width: 40em) { .more-list { grid-template-columns: repeat(3, 1fr); } }
+.more-card { padding-top: 1.25rem; border-top: 1px solid var(--bo-line); }
+.more-card a { display: grid; gap: .6rem; text-decoration: none; }
+.more-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--bo-line); background: var(--bo-ink-2); }
+.more-hl { font: 400 1.5rem/1.02 var(--bo-display); text-wrap: balance; }
+.more-card a:hover .more-hl { text-decoration: underline; text-underline-offset: .15em; }
+.news .more { padding-left: 0; padding-right: 0; }
+
+/* Home: Bad News block and the case study strip */
+.home-news h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.home-news-tag { font: italic 300 clamp(1.1rem, 2.6vw, 1.4rem)/1.3 var(--bo-serif); color: var(--bo-bone-2); }
+.home-news-grid { display: grid; gap: 2rem; margin-top: 2rem; }
+@media (min-width: 56em) {
+  .home-news-grid { grid-template-columns: 3fr 2fr; gap: 2.5rem; }
+  .home-news-side { border-left: 1px solid var(--bo-line); padding-left: 2.5rem; }
+}
+.home-news .news-lead-hl { font-size: clamp(2rem, 4.5vw, 3.25rem); }
+.home-news-side { display: grid; gap: 1.25rem; align-content: start; }
+.home-side-k { font: .75rem/1 var(--bo-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--bo-ash-lt); }
+.home-heads li { border-top: 1px solid var(--bo-line); }
+.home-heads li:last-child { border-bottom: 1px solid var(--bo-line); }
+.home-heads a { display: grid; gap: .35rem; padding: .9rem 0; text-decoration: none; }
+.home-hl { font: 400 1.5rem/1.02 var(--bo-display); text-wrap: balance; }
+.home-heads a:hover .home-hl { text-decoration: underline; text-underline-offset: .15em; }
+.home-wx { display: grid; gap: .5rem; }
+.home-wx .news-wx-k { justify-self: start; }
+.home-wx a { font: 400 1.5rem/1.02 var(--bo-display); text-decoration: none; }
+.home-wx a:hover { text-decoration: underline; text-underline-offset: .15em; }
+.home-wx-by { font: .6875rem/1.4 var(--bo-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bo-ash-lt); }
+.home-all { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.home-proj { margin-top: 2rem; }
+.home-proj + .proj-all { margin: 1.5rem 0 2.5rem; }
+
+/* 404 */
+.lost-museum { max-width: 34rem; margin-top: 1rem; color: var(--bo-bone-2); }
+.lost-page .hero { min-height: calc(100vh - 12rem); min-height: calc(100svh - 12rem); }

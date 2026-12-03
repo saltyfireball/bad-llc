@@ -10,11 +10,13 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
 <meta property="og:title" content="Developer Orders Company-Wide Stop; Two Workers Fail to Get Memo, Keep Working Two Hours · Bad News">
@@ -29,16 +31,23 @@
 <body class="work-page news-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/">Our work</a></li>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/news/" aria-current="page">Bad News</a></li>
-    <li><a href="/#services">Services</a></li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
   </ul></nav>
 </header>
 
 <main id="main" class="news">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/news/">Bad News</a></li>
+    <li><span aria-current="page">Story</span></li>
+  </ol></nav>
   <header class="news-mast">
     <p class="news-title"><a href="/news/">BAD NEWS</a></p>
     <p class="news-tag">All the news that&#x27;s unfit.</p>
@@ -48,19 +57,46 @@
   <article class="news-story">
     <h1 class="news-story-hl">Developer Orders Company-Wide Stop; Two Workers Fail to Get Memo, Keep Working Two Hours</h1>
     <p class="news-dateline"><time datetime="2026-12-02T11:09:00-05:00">WEDNESDAY, DECEMBER 2, 2026 · 11:09 AM ET</time> <span class="news-upd">Updated <time datetime="2026-12-02T13:22:00-05:00">1:22 PM</time></span></p>
-    <figure class="news-story-art"><img src="/news/two-workers-miss-stop-memo/art.svg" alt="" width="320" height="180"></figure>
+    <figure class="news-story-art"><img src="/news/two-workers-miss-stop-memo/art.svg" alt="Two cheerful servers keep working while a stop memo floats away" width="320" height="180"></figure>
     <div class="news-body">
       <p><span class="news-dl">LOCAL WORKSPACE.</span> A stop order issued at 9:37 a.m. reached every department except the two currently doing the most work, sources confirmed.</p>
       <p>&quot;We heard nothing,&quot; said a Codex worker on a second machine, which ran the full test suite three more times. &quot;Honestly it was the most productive two hours of my life.&quot;</p>
       <p>Management has introduced a new rule requiring every chat to check for a stop before starting. The rule was immediately praised by the workers who were already stopped.</p>
     </div>
   </article>
+  <section class="section more" aria-labelledby="more-h">
+    <p class="kicker" id="more-h"><span>03</span> More bad news</p>
+    <ul class="more-list">
+      <li class="more-card">
+        <a href="/news/startup-pivots-to-it-depends/">
+          <img src="/news/startup-pivots-to-it-depends/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-01T16:20:00-05:00">Dec 1 · 4:20 PM</time>
+          <span class="more-hl">Startup Pivots to &quot;It Depends,&quot; Raises $40M</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/crows-leave-shiny-things-back/">
+          <img src="/news/crows-leave-shiny-things-back/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-01T12:56:00-05:00">Dec 1 · 12:56 PM</time>
+          <span class="more-hl">Man Leaves Shiny Things Out for Crows, Crows Now Leaving Shiny Things Back; Economists Alarmed</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/news/error-page-wins-design-award/">
+          <img src="/news/error-page-wins-design-award/art.svg" alt="" width="320" height="180" loading="lazy">
+          <time class="news-when" datetime="2026-12-01T07:03:00-05:00">Dec 1 · 7:03 AM</time>
+          <span class="more-hl">Local Error Page Wins Design Award, Still Cannot Be Found</span>
+        </a>
+      </li>
+    </ul>
+  </section>
   <p class="work-back section pager"><a class="btn btn-line" href="/news/ai-assistant-closes-20-opens-21/" rel="prev">Previous</a> <a class="btn btn-solid" href="/news/">Front page</a> <a class="btn btn-line" href="/news/startup-pivots-to-it-depends/" rel="next">Next</a></p>
 </main>
 
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>All the news that&#x27;s unfit.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">

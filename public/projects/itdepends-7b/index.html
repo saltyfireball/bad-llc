@@ -10,11 +10,13 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
 <meta property="og:title" content="ItDepends-7B · Projects · Bad Omen">
@@ -29,21 +31,28 @@
 <body class="work-page proj-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/">Our work</a></li>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
     <li><a href="/projects/" aria-current="page">Projects</a></li>
     <li><a href="/news/">Bad News</a></li>
-    <li><a href="/#services">Services</a></li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
   </ul></nav>
 </header>
 
 <main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><span aria-current="page">Case study 08</span></li>
+  </ol></nav>
   <header class="work-hero cs-hero">
     <p class="hero-pre">Case study 08</p>
     <h1 class="cs-title">ItDepends-7B</h1>
     <p class="work-tag">A language model fine-tuned on 40,000 hours of consulting.</p>
-    <figure class="cs-art"><img src="/projects/itdepends-7b/art.svg" alt="" width="320" height="180"></figure>
+    <figure class="cs-art"><img src="/projects/itdepends-7b/art.svg" alt="A chip with a red tie saying it depends" width="320" height="180"></figure>
   </header>
 
   <section class="section cs-section" id="problem" aria-labelledby="problem-h">
@@ -71,12 +80,36 @@
       <figcaption>&mdash; ItDepends-7B, on itself</figcaption>
     </figure>
   </section>
+  <section class="section more" aria-labelledby="more-h">
+    <p class="kicker" id="more-h"><span>03</span> More projects</p>
+    <ul class="more-list">
+      <li class="more-card">
+        <a href="/projects/procrastinator-pro/">
+          <img src="/projects/procrastinator-pro/art.svg" alt="" width="320" height="180" loading="lazy">
+          <span class="more-hl">Procrastinator Pro</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/projects/haunted-home-assistant/">
+          <img src="/projects/haunted-home-assistant/art.svg" alt="" width="320" height="180" loading="lazy">
+          <span class="more-hl">Haunted Home Assistant</span>
+        </a>
+      </li>
+      <li class="more-card">
+        <a href="/projects/404-museum/">
+          <img src="/projects/404-museum/art.svg" alt="" width="320" height="180" loading="lazy">
+          <span class="more-hl">404 Museum</span>
+        </a>
+      </li>
+    </ul>
+  </section>
   <p class="work-back section pager"><a class="btn btn-line" href="/projects/leftoverchain/" rel="prev">Previous</a> <a class="btn btn-solid" href="/projects/">All projects</a> <a class="btn btn-line" href="/projects/procrastinator-pro/" rel="next">Next</a></p>
 </main>
 
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>Selected work. Some of it is real. We are not saying which.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">
