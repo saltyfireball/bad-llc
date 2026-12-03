@@ -77,10 +77,13 @@ class SectionsTest(unittest.TestCase):
             self.assertIn('no "published"', r.stderr)
 
     def test_no_machine_nicknames_in_copy(self):
-        for p in (TOOLS / "news").glob("*.json"):
+        pages = [*(TOOLS / "news").glob("*.json"), *(TOOLS / "projects").glob("*.json"), *PUBLIC.glob("*.html"),
+                 PUBLIC / "feed.xml", *(PUBLIC / "projects").rglob("*.html"), *(PUBLIC / "news").rglob("*.html")]
+        for p in pages:
             text = p.read_text(encoding="utf-8").lower()
-            for name in ("m5mac", "roberto", "m2mac", "kif"):
+            for name in ("m5mac", "roberto", "m2mac", "zoidberg", "slrm", "192.168."):
                 self.assertNotIn(name, text, p.name)
+            self.assertNotRegex(text, r"\bkif\b", p.name)
 
     def test_case_study_has_every_part(self):
         for it in items("projects"):
@@ -106,6 +109,69 @@ class SectionsTest(unittest.TestCase):
             text = svg.read_text()
             text.encode("ascii")
             self.assertNotRegex(text, r"<script|on\w+=", svg)
+
+
+class SiteChromeTest(unittest.TestCase):
+    """BAD-1402: every page has the header and footer links, the home page teases both sections."""
+
+    PAGES = [PUBLIC / "index.html", PUBLIC / "404.html", *(PUBLIC / "work").rglob("index.html"),
+             *(PUBLIC / "projects").rglob("index.html"), *(PUBLIC / "news").rglob("index.html")]
+
+    def test_every_page_has_header_and_footer_links(self):
+        for page in self.PAGES:
+            html = page.read_text(encoding="utf-8")
+            header = html.split('<header class="topbar">', 1)[1].split("</header>", 1)[0]
+            for href in ('href="/"', 'href="/projects/"', 'href="/news/"', 'href="/#staff"', 'href="mailto:'):
+                self.assertIn(href, header, f"{page}: header lacks {href}")
+            footer = html.split('class="bo-foot-nav foot-site"', 1)[1].split("</nav>", 1)[0]
+            for href in ('href="/"', 'href="/projects/"', 'href="/news/"', 'href="/feed.xml"'):
+                self.assertIn(href, footer, f"{page}: footer lacks {href}")
+            self.assertIn('<a class="skip" href="#main">', html, page)
+            self.assertIn('id="main"', html, page)
+            self.assertIn('src="/nav.js"' if page.parent != PUBLIC or page.name == "404.html" else 'src="nav.js"', html, page)
+
+    def test_home_teases_news_and_projects(self):
+        home = (PUBLIC / "index.html").read_text(encoding="utf-8")
+        news = home.split('id="news"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(news.count('href="/news/'), 1 + 3 + 1 + 1, "lead, three headlines, weather, front page")
+        self.assertIn('class="home-wx"', news)
+        self.assertIn('href="/feed.xml"', news)
+        proj = home.split('id="projects"', 1)[1].split('class="proj-groups"', 1)[0]
+        cards = re.findall(r'href="/projects/[^"]+/"', proj)
+        self.assertTrue(3 <= len(cards) <= 6, cards)
+        self.assertEqual(proj.count("<img "), len(cards))
+        self.assertIn('href="/projects/"', proj)
+        self.assertLess(home.index('id="news"'), home.index('id="services"'), "the news comes before the rest")
+
+    def test_detail_pages_link_back_and_onward(self):
+        for kind in ("news", "projects"):
+            for it in items(kind):
+                html = (PUBLIC / kind / it["slug"] / "index.html").read_text(encoding="utf-8")
+                crumbs = html.split('class="crumbs"', 1)[1].split("</nav>", 1)[0]
+                self.assertIn(f'href="/{kind}/"', crumbs, it["slug"])
+                more = html.split('class="more-list"', 1)[1].split("</ul>", 1)[0]
+                links = re.findall(rf'href="/{kind}/([^"/]+)/"', more)
+                self.assertEqual(len(links), 3, it["slug"])
+                self.assertNotIn(it["slug"], links)
+                art = re.search(r'class="(?:cs-art|news-story-art)"><img [^>]*alt="([^"]*)"', html)
+                self.assertTrue(art and art.group(1), f"{it['slug']}: art has no alt text")
+
+    def test_feed_lists_every_story_newest_first(self):
+        import xml.etree.ElementTree as ET
+        from email.utils import parsedate_to_datetime
+        rss = ET.parse(PUBLIC / "feed.xml").getroot()
+        got = rss.findall("./channel/item")
+        self.assertEqual(len(got), len(items("news")))
+        dates = [parsedate_to_datetime(i.findtext("pubDate")) for i in got]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        for i in got:
+            self.assertTrue(i.findtext("link").startswith("https://bad.llc/news/"))
+
+    def test_404_links_home(self):
+        html = (PUBLIC / "404.html").read_text(encoding="utf-8")
+        self.assertIn('<a class="btn btn-solid" href="/">', html)
+        self.assertIn('content="noindex"', html)
+        self.assertNotRegex(html, r'(src|href)="(?!/|https?:|mailto:|#)', "404 is served at any depth")
 
 
 if __name__ == "__main__":

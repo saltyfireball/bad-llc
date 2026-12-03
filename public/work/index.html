@@ -10,11 +10,13 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
 <script src="/work.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
@@ -30,12 +32,14 @@
 <body class="work-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/" aria-current="page">Our work</a></li>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/news/">Bad News</a></li>
-    <li><a href="/#services">Services</a></li>
+    <li><a href="/work/" aria-current="page">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
   </ul></nav>
 </header>
 
@@ -65,6 +69,7 @@
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>Every work on this page is fake. The budget is the most real part.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">

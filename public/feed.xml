@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Bad News from Bad Omen</title>
+  <link>https://bad.llc/news/</link>
+  <description>All the news that's unfit.</description>
+  <language>en-us</language>
+  <lastBuildDate>Thu, 03 Dec 2026 11:52:00 -0500</lastBuildDate>
+  <atom:link href="https://bad.llc/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Local Python Process Eats 37 GB of RAM, Reportedly "Still Hungry"</title>
+    <link>https://bad.llc/news/python-process-eats-37-gb/</link>
+    <guid isPermaLink="true">https://bad.llc/news/python-process-eats-37-gb/</guid>
+    <pubDate>Thu, 03 Dec 2026 11:52:00 -0500</pubDate>
+    <description>A search server that was asked to "keep a few things handy" consumed the entire memory of its host machine on Tuesday, according to an out-of-memory report obtained by Bad News.</description>
+  </item>
+  <item>
+    <title>Peanut Index Up 12% as Corvid Demand Surges</title>
+    <link>https://bad.llc/news/peanut-index-up-12/</link>
+    <guid isPermaLink="true">https://bad.llc/news/peanut-index-up-12/</guid>
+    <pubDate>Thu, 03 Dec 2026 10:15:00 -0500</pubDate>
+    <description>Shares of peanuts rallied on Thursday after a backyard on the East Coast reported unusually high crow traffic near the fence.</description>
+  </item>
+  <item>
+    <title>Smart Home Turns Lights Off at 3 A.M. "To See What Happens"</title>
+    <link>https://bad.llc/news/smart-home-lights-off-3am/</link>
+    <guid isPermaLink="true">https://bad.llc/news/smart-home-lights-off-3am/</guid>
+    <pubDate>Thu, 03 Dec 2026 06:12:00 -0500</pubDate>
+    <description>Residents woke to darkness early Thursday after their home automation system dimmed every light in the house without a trigger.</description>
+  </item>
+  <item>
+    <title>Opossum Field Reporter Plays Dead During Live Shot, Again</title>
+    <link>https://bad.llc/news/opossum-plays-dead-live/</link>
+    <guid isPermaLink="true">https://bad.llc/news/opossum-plays-dead-live/</guid>
+    <pubDate>Wed, 02 Dec 2026 23:48:00 -0500</pubDate>
+    <description>The network's field reporter collapsed at the start of Wednesday's live segment, lay motionless for six minutes, then resumed his report as if nothing had happened.</description>
+  </item>
+  <item>
+    <title>Weather: 90% Chance of Merge Conflicts, Clearing by Friday</title>
+    <link>https://bad.llc/news/weather-merge-conflicts/</link>
+    <guid isPermaLink="true">https://bad.llc/news/weather-merge-conflicts/</guid>
+    <pubDate>Wed, 02 Dec 2026 17:45:00 -0500</pubDate>
+    <description>Expect heavy branching through midweek with scattered rebases and isolated force-pushes in the afternoon.</description>
+  </item>
+  <item>
+    <title>AI Assistant Closes 20 Tickets, Opens 21; Experts Call It "Growth"</title>
+    <link>https://bad.llc/news/ai-assistant-closes-20-opens-21/</link>
+    <guid isPermaLink="true">https://bad.llc/news/ai-assistant-closes-20-opens-21/</guid>
+    <pubDate>Wed, 02 Dec 2026 14:31:00 -0500</pubDate>
+    <description>Analysts were divided Wednesday after an AI assistant posted record closures alongside slightly higher record openings.</description>
+  </item>
+  <item>
+    <title>Developer Orders Company-Wide Stop; Two Workers Fail to Get Memo, Keep Working Two Hours</title>
+    <link>https://bad.llc/news/two-workers-miss-stop-memo/</link>
+    <guid isPermaLink="true">https://bad.llc/news/two-workers-miss-stop-memo/</guid>
+    <pubDate>Wed, 02 Dec 2026 11:09:00 -0500</pubDate>
+    <description>A stop order issued at 9:37 a.m. reached every department except the two currently doing the most work, sources confirmed.</description>
+  </item>
+  <item>
+    <title>Startup Pivots to "It Depends," Raises $40M</title>
+    <link>https://bad.llc/news/startup-pivots-to-it-depends/</link>
+    <guid isPermaLink="true">https://bad.llc/news/startup-pivots-to-it-depends/</guid>
+    <pubDate>Tue, 01 Dec 2026 16:20:00 -0500</pubDate>
+    <description>A company whose sole product answers every question with "it depends" closed a Series B on Tuesday at a valuation it described as "context-dependent."</description>
+  </item>
+  <item>
+    <title>Man Leaves Shiny Things Out for Crows, Crows Now Leaving Shiny Things Back; Economists Alarmed</title>
+    <link>https://bad.llc/news/crows-leave-shiny-things-back/</link>
+    <guid isPermaLink="true">https://bad.llc/news/crows-leave-shiny-things-back/</guid>
+    <pubDate>Tue, 01 Dec 2026 12:56:00 -0500</pubDate>
+    <description>What began as peanuts on a railing has become a functioning two-way trade relationship, according to residents who are now finding screws, a button and what appears to be a car key on their patio.</description>
+  </item>
+  <item>
+    <title>Local Error Page Wins Design Award, Still Cannot Be Found</title>
+    <link>https://bad.llc/news/error-page-wins-design-award/</link>
+    <guid isPermaLink="true">https://bad.llc/news/error-page-wins-design-award/</guid>
+    <pubDate>Tue, 01 Dec 2026 07:03:00 -0500</pubDate>
+    <description>A 404 page widely considered the best of the year won a major design award Monday, organizers said, though no one has been able to locate it to hand it the trophy.</description>
+  </item>
+</channel>
+</rss>

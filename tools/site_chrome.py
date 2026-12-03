@@ -1,17 +1,21 @@
-"""Shared page chrome for the generated pages: the head, the top bar nav and the footer.
+"""Shared page chrome for every page: the head, the site header and the footer (BAD-1402).
 
-Used by tools/works.py (Our work) and tools/sections.py (Projects, Bad News). Stdlib only, ASCII only.
+Used by tools/works.py (Our work) and tools/sections.py (Projects, Bad News, the 404 page and the
+header, footer and teasers it writes into the hand-made home page). Stdlib only, ASCII only.
 """
+import re
 from html import escape
 
 SITE = "https://bad.llc"
+CONTACT = "mailto:john@bad.llc"
 
-# The site nav on every generated page. (href, label)
+# The site nav on every page, header and footer alike. (href, label)
 NAV = (
-    ("/work/", "Our work"),
     ("/projects/", "Projects"),
     ("/news/", "Bad News"),
-    ("/#services", "Services"),
+    ("/work/", "Our work"),
+    ("/#staff", "Staff"),
+    (CONTACT, "Contact"),
 )
 
 
@@ -20,21 +24,31 @@ def e(s):
 
 
 def nav(current=""):
+    """The site header: the mark (home), then the sections. nav.js turns the list into a menu on a phone."""
     cur = ' aria-current="page"'
     items = "\n".join(
         f'    <li><a href="{href}"{cur if href == current else ""}>{label}</a></li>' for href, label in NAV
     )
     return f"""<header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
 {items}
   </ul></nav>
 </header>
 """
 
 
-def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",), current=""):
-    js = "".join(f'<script src="{s}" defer></script>\n' for s in scripts)
+def foot_nav():
+    """The same links again at the bottom of every page, plus home and the Bad News feed."""
+    links = (("/", "Home"),) + NAV + (("/feed.xml", "RSS"),)
+    items = "".join(f'<li><a href="{href}">{label}</a></li>' for href, label in links)
+    return f"""<nav class="bo-foot-nav foot-site" aria-label="Footer"><ul>{items}</ul></nav>"""
+
+
+def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",), current="", robots=""):
+    js = "".join(f'<script src="{s}" defer></script>\n' for s in ("/nav.js", *scripts))
+    meta_robots = f'<meta name="robots" content="{robots}">\n' if robots else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -42,11 +56,12 @@ def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="color-scheme" content="dark">
+{meta_robots}<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
@@ -73,6 +88,7 @@ def foot(note):
 <footer class="bo-foot">
   <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
   <p>{note}</p>
+  {foot_nav()}
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">
@@ -88,3 +104,11 @@ def foot(note):
 </body>
 </html>
 """
+
+
+def splice(html, name, block):
+    """Replace what sits between <!-- NAME --> and <!-- /NAME --> in a hand-made page."""
+    pat = re.compile(rf"(<!-- {re.escape(name)} -->\n).*?(<!-- /{re.escape(name)} -->)", re.S)
+    if not pat.search(html):
+        raise SystemExit(f"marker <!-- {name} --> is missing")
+    return pat.sub(lambda m: m.group(1) + block + m.group(2), html, count=1)

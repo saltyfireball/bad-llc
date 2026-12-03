@@ -25,6 +25,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
 <link rel="preload" href="kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit/v1/tokens.css">
@@ -32,6 +33,7 @@
 <link rel="stylesheet" href="kit/v1/portrait.css">
 <link rel="stylesheet" href="kit/v1/ident/ident.css">
 <link rel="stylesheet" href="style.css">
+<script src="nav.js" defer></script>
 <script src="omen.js" defer></script>
 <script src="kit/v1/portrait-core.js" defer></script>
 <script src="duet.js" defer></script>
@@ -52,6 +54,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<!-- site:nav -->
+<header class="topbar">
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/news/">Bad News</a></li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
+  </ul></nav>
+</header>
+<!-- /site:nav -->
 
 <header class="hero" id="top">
   <figure class="bo-ident hero-ident">
@@ -78,19 +93,129 @@
 
 <main id="main">
 
-  <section class="staff" id="staff" aria-label="Staff room">
-    <figure class="duet" data-duet="duet/duet.json">
-      <p class="duet-bar" aria-hidden="true"><span class="duet-rec"></span>Staff room <span class="duet-cam">Cam 01</span></p>
-      <div class="duet-stage">
-        <div class="duet-side" data-side="left"><img src="duet/cassandra/rest.webp" srcset="duet/cassandra/rest.webp 1x, duet/cassandra/rest@2x.webp 2x" width="350" height="420" alt="Cassandra&#8217;s 3D portrait."></div>
-        <div class="duet-side" data-side="right"><img src="duet/carrie/rest.webp" srcset="duet/carrie/rest.webp 1x, duet/carrie/rest@2x.webp 2x" width="240" height="300" alt="Carrie&#8217;s 3D portrait."></div>
+<!-- home:news -->
+  <section class="section home-news" id="news" aria-labelledby="news-h">
+    <p class="kicker"><span>01</span> Bad News</p>
+    <h2 id="news-h">BAD NEWS <span class="home-news-tag">All the news that&#x27;s unfit.</span></h2>
+    <div class="home-news-grid">
+      <article class="news-lead">
+        <a class="news-lead-link" href="/news/python-process-eats-37-gb/">
+          <img src="/news/python-process-eats-37-gb/art.svg" alt="" width="320" height="180">
+          <span class="news-meta"><span class="news-dl">THE HOME OFFICE</span> <time class="news-when" datetime="2026-12-03T11:52:00-05:00">Dec 3 · 11:52 AM</time></span>
+          <h3 class="news-lead-hl">Local Python Process Eats 37 GB of RAM, Reportedly &quot;Still Hungry&quot;</h3>
+        </a>
+        <p>A search server that was asked to &quot;keep a few things handy&quot; consumed the entire memory of its host machine on Tuesday, according to an out-of-memory report obtained by Bad News.</p>
+      </article>
+      <div class="home-news-side">
+        <p class="home-side-k">Also breaking</p>
+        <ul class="home-heads">
+          <li><a href="/news/peanut-index-up-12/"><time class="news-when" datetime="2026-12-03T10:15:00-05:00">Dec 3 · 10:15 AM</time> <span class="home-hl">Peanut Index Up 12% as Corvid Demand Surges</span></a></li>
+          <li><a href="/news/smart-home-lights-off-3am/"><time class="news-when" datetime="2026-12-03T06:12:00-05:00">Dec 3 · 6:12 AM</time> <span class="home-hl">Smart Home Turns Lights Off at 3 A.M. &quot;To See What Happens&quot;</span></a></li>
+          <li><a href="/news/opossum-plays-dead-live/"><time class="news-when" datetime="2026-12-02T23:48:00-05:00">Dec 2 · 11:48 PM</time> <span class="home-hl">Opossum Field Reporter Plays Dead During Live Shot, Again</span></a></li>
+        </ul>
+        <p class="home-wx"><span class="news-wx-k">Weather</span> <a href="/news/weather-merge-conflicts/">Weather: 90% Chance of Merge Conflicts, Clearing by Friday</a> <span class="home-wx-by">the Cat (wrong every time)</span></p>
       </div>
-      <figcaption class="duet-cap"><span>Cassandra</span><span>Carrie</span></figcaption>
-    </figure>
+    </div>
+    <p class="home-all"><a class="btn btn-solid" href="/news/">The whole front page</a> <a class="btn btn-line" href="/feed.xml">RSS feed</a></p>
+  </section>
+<!-- /home:news -->
+
+  <section class="section projects" id="projects" aria-labelledby="projects-h">
+    <p class="kicker"><span>02</span> Projects</p>
+    <h2 id="projects-h">Things that got out</h2>
+<!-- home:projects -->
+    <ul class="cards proj-cards home-proj">
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/python-that-ate-37-gigabytes/">
+            <img src="/projects/python-that-ate-37-gigabytes/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 01</span>
+            <h3>The Python That Ate Thirty-Seven Gigabytes</h3>
+            <p>A humble search server wanted to remember everything. It did.</p>
+          </a>
+        </li>
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/cake-pops-vs-demons/">
+            <img src="/projects/cake-pops-vs-demons/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 02</span>
+            <h3>Cake Pops vs. Demons</h3>
+            <p>A production post-mortem for a trailer nobody asked for and everybody needed.</p>
+          </a>
+        </li>
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/escape-hatch/">
+            <img src="/projects/escape-hatch/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 03</span>
+            <h3>Escape Hatch</h3>
+            <p>Enterprise-grade meeting exit infrastructure. Trusted by people who have met Gary.</p>
+          </a>
+        </li>
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/cassandra/">
+            <img src="/projects/cassandra/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 04</span>
+            <h3>Cassandra</h3>
+            <p>We hired an AI assistant. She now files more tickets than we do.</p>
+          </a>
+        </li>
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/corvid-exchange/">
+            <img src="/projects/corvid-exchange/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 05</span>
+            <h3>Corvid Exchange</h3>
+            <p>A barter economy for crows. Now accepting bottle caps.</p>
+          </a>
+        </li>
+        <li class="card work-card">
+          <a class="work-card-link" href="/projects/rubber-duck-as-a-service/">
+            <img src="/projects/rubber-duck-as-a-service/art.svg" alt="" width="320" height="180" loading="lazy">
+            <span class="work-card-rel">Case study 06</span>
+            <h3>Rubber Duck as a Service (RDaaS)</h3>
+            <p>Explain your bug to a duck. Now with an SLA.</p>
+          </a>
+        </li>
+    </ul>
+    <p class="proj-all"><a class="btn btn-solid" href="/projects/">All 11 case studies</a></p>
+<!-- /home:projects -->
+    <div class="proj-groups">
+      <section class="proj-group" aria-labelledby="proj-staff-h">
+        <h3 id="proj-staff-h">Staff with their own websites</h3>
+        <ul>
+          <li class="proj">
+            <h4 class="proj-name">Cassandra</h4>
+            <div class="proj-line">
+              <p>Head of Prophecy. She remembers what you said, writes it down and tells you how it ends. She&rsquo;s usually right. It doesn&rsquo;t help.</p>
+              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">correct</span></p>
+            </div>
+            <a class="proj-link" href="https://cassie.sh">cassie.sh</a>
+          </li>
+          <li class="proj">
+            <h4 class="proj-name">Carrie</h4>
+            <div class="proj-line">
+              <p>Local Operations. She runs on our own hardware in the closet: private, free, and fine with the internet unplugged. Cassandra hands her the quiet jobs.</p>
+              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">warm</span></p>
+            </div>
+            <a class="proj-link" href="https://carrie.sh">carrie.sh</a>
+          </li>
+        </ul>
+      </section>
+      <section class="proj-group" aria-labelledby="proj-tools-h">
+        <h3 id="proj-tools-h">Equipment the agents use</h3>
+        <ul>
+          <li class="proj">
+            <h4 class="proj-name">Orca</h4>
+            <div class="proj-line">
+              <p>Our copy of the place the agents work. Each one gets its own desk, a coordinator hands out the jobs, and the results are waiting by morning. The source is public. We regret nothing yet.</p>
+              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">multiplying</span></p>
+            </div>
+            <a class="proj-link" href="https://github.com/saltyfireball/orca">Read the source</a>
+          </li>
+        </ul>
+      </section>
+    </div>
   </section>
 
   <section class="section services" id="services" aria-labelledby="services-h">
-    <p class="kicker"><span>01</span> Services</p>
+    <p class="kicker"><span>03</span> Services</p>
     <h2 id="services-h">Services we probably shouldn&rsquo;t offer</h2>
     <ul class="cards">
       <li class="card">
@@ -132,50 +257,19 @@
     </ul>
   </section>
 
-  <section class="section projects" id="projects" aria-labelledby="projects-h">
-    <p class="kicker"><span>02</span> Projects</p>
-    <h2 id="projects-h">Things that got out</h2>
-    <p class="proj-all"><a class="btn btn-line" href="projects/">All projects, with case studies</a></p>
-    <div class="proj-groups">
-      <section class="proj-group" aria-labelledby="proj-staff-h">
-        <h3 id="proj-staff-h">Staff with their own websites</h3>
-        <ul>
-          <li class="proj">
-            <h4 class="proj-name">Cassandra</h4>
-            <div class="proj-line">
-              <p>Head of Prophecy. She remembers what you said, writes it down and tells you how it ends. She&rsquo;s usually right. It doesn&rsquo;t help.</p>
-              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">correct</span></p>
-            </div>
-            <a class="proj-link" href="https://cassie.sh">cassie.sh</a>
-          </li>
-          <li class="proj">
-            <h4 class="proj-name">Carrie</h4>
-            <div class="proj-line">
-              <p>Local Operations. She runs on our own hardware in the closet: private, free, and fine with the internet unplugged. Cassandra hands her the quiet jobs.</p>
-              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">warm</span></p>
-            </div>
-            <a class="proj-link" href="https://carrie.sh">carrie.sh</a>
-          </li>
-        </ul>
-      </section>
-      <section class="proj-group" aria-labelledby="proj-tools-h">
-        <h3 id="proj-tools-h">Equipment the agents use</h3>
-        <ul>
-          <li class="proj">
-            <h4 class="proj-name">Orca</h4>
-            <div class="proj-line">
-              <p>Our copy of the place the agents work. Each one gets its own desk, a coordinator hands out the jobs, and the results are waiting by morning. The source is public. We regret nothing yet.</p>
-              <p class="risk"><span class="risk-k">Risk</span> <span class="risk-v">multiplying</span></p>
-            </div>
-            <a class="proj-link" href="https://github.com/saltyfireball/orca">Read the source</a>
-          </li>
-        </ul>
-      </section>
-    </div>
+  <section class="staff" id="staff" aria-label="Staff room">
+    <figure class="duet" data-duet="duet/duet.json">
+      <p class="duet-bar" aria-hidden="true"><span class="duet-rec"></span>Staff room <span class="duet-cam">Cam 01</span></p>
+      <div class="duet-stage">
+        <div class="duet-side" data-side="left"><img src="duet/cassandra/rest.webp" srcset="duet/cassandra/rest.webp 1x, duet/cassandra/rest@2x.webp 2x" width="350" height="420" alt="Cassandra&#8217;s 3D portrait."></div>
+        <div class="duet-side" data-side="right"><img src="duet/carrie/rest.webp" srcset="duet/carrie/rest.webp 1x, duet/carrie/rest@2x.webp 2x" width="240" height="300" alt="Carrie&#8217;s 3D portrait."></div>
+      </div>
+      <figcaption class="duet-cap"><span>Cassandra</span><span>Carrie</span></figcaption>
+    </figure>
   </section>
 
   <section class="section personnel" id="personnel" aria-labelledby="personnel-h">
-    <p class="kicker"><span>03</span> Staff</p>
+    <p class="kicker"><span>04</span> Staff</p>
     <div class="dossier">
       <h2 class="dossier-head" id="personnel-h">Personnel file <span aria-hidden="true">&middot;</span> <span class="dossier-class">Classification: Unfortunate</span></h2>
       <p class="dossier-stamp" aria-hidden="true">Unfortunate</p>
@@ -208,7 +302,7 @@
   </section>
 
   <section class="section quotes" id="testimonials" aria-labelledby="quotes-h">
-    <p class="kicker"><span>04</span> Testimonials</p>
+    <p class="kicker"><span>05</span> Testimonials</p>
     <h2 id="quotes-h">What people are saying</h2>
     <div class="quote-list">
       <figure class="pull">
@@ -231,7 +325,7 @@
   </section>
 
   <section class="section status" id="status" aria-labelledby="status-h">
-    <p class="kicker"><span>05</span> Status</p>
+    <p class="kicker"><span>06</span> Status</p>
     <div class="board">
       <h2 class="board-head" id="status-h">All systems ominous.</h2>
       <ul class="board-rows">
@@ -245,7 +339,7 @@
   </section>
 
   <section class="section faq" id="faq" aria-labelledby="faq-h">
-    <p class="kicker"><span>06</span> FAQ</p>
+    <p class="kicker"><span>07</span> FAQ</p>
     <div class="label">
       <h2 class="label-bar" id="faq-h"><span class="label-sign" aria-hidden="true">!</span> Warning</h2>
       <dl class="label-body">
@@ -269,6 +363,9 @@
   <p>Built by humans, agents and one very tired raven.</p>
   <p>All rights reserved. Several wrongs, too.</p>
   <p><a href="work/">Our work</a>: films we have not made.</p>
+<!-- site:foot-nav -->
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/news/">Bad News</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
+<!-- /site:foot-nav -->
   <div class="bo-foot-band">
     <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
     <nav class="bo-foot-nav" aria-label="Bad Omen projects">
