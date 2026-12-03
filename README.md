@@ -92,3 +92,21 @@ The video is one line: `"video"` in the work's JSON (a file in `public/work/SLUG
 Use H.264 mp4 with `-movflags +faststart` and keep each file under Cloudflare's 25 MiB limit (the
 Cake-Pop Demon Hunters teaser is 720p, about 10 MB). Cloudflare caches `.mp4` and `.webp` for 4 hours,
 so when swapping a video give the new file a new name (`trailer-v3.mp4`) and point `"video"` at it.
+
+## Projects and Bad News
+
+`/projects/` is a grid of case studies (Problem, Solution, Results as big metrics, a pull quote) and
+`/news/` is Bad News, our news network: masthead, a lead story, the rest as a list and the Cat's
+Weather box, with a page per story (BAD-1399). Like Our work, the pages come from data:
+
+- `tools/projects/NN-SLUG.json` is one project, `tools/news/NN-SLUG.json` one story. The number sets
+  the order. The first story leads unless one says `"lead": true`; `"desk": "weather"` fills the box.
+- `tools/projects/_page.json` and `tools/news/_page.json` hold each section's own copy.
+- Art is `public/projects/SLUG/art.svg` or `public/news/SLUG/art.svg`. Without one the page shows the
+  section's `placeholder.svg`. The current art is placeholder drawings from `tools/placeholder_art.py`;
+  real art replaces a file in place.
+
+A new project or story is one JSON file: `deploy.sh` rebuilds the pages before it publishes. Run
+`python3 tools/sections.py` and commit the pages too, since `tests/test_sections.py` fails when they are
+stale. The top bar nav on every generated page lives in `tools/site_chrome.py`, shared with
+`tools/works.py`.

@@ -1,0 +1,12 @@
+{
+  "slug": "weather-merge-conflicts",
+  "headline": "Weather: 90% Chance of Merge Conflicts, Clearing by Friday",
+  "dateline": "THE CAT, WEATHER DESK",
+  "body": [
+    "Expect heavy branching through midweek with scattered rebases and isolated force-pushes in the afternoon.",
+    "A cold front of code review moves in Thursday. Friday will be sunny and dry, the Cat said, before walking across the keyboard and leaving the studio.",
+    "Bad News reminds viewers that the Cat has never once been right."
+  ],
+  "image": "art.svg",
+  "desk": "weather"
+}

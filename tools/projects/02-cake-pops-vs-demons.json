@@ -1,0 +1,17 @@
+{
+  "slug": "cake-pops-vs-demons",
+  "name": "Cake Pops vs. Demons",
+  "pitch": "A production post-mortem for a trailer nobody asked for and everybody needed.",
+  "problem": "The horror genre had too few desserts.",
+  "solution": "Arm confectionery. Give it a backstory.",
+  "results": [
+    "1 style test approved on the first try",
+    "0 demons survived the second act",
+    "3 frosting continuity errors, all intentional"
+  ],
+  "quote": {
+    "text": "The sprinkles were practical effects.",
+    "who": "Director, refusing further comment"
+  },
+  "image": "art.svg"
+}

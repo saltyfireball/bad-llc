@@ -24,11 +24,15 @@ export CLOUDFLARE_ACCOUNT_ID
 # hash of its content: changed content is a new URL.
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
+# The generated pages are rebuilt from their data first, so a new project, story or work is just
+# its JSON file (tests still want the generated pages committed).
+python3 tools/works.py >/dev/null
+python3 tools/sections.py >/dev/null
 cp -R public/. "$stage/"
 for asset in style.css omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
   [ -f "public/$asset" ] || continue
   hash="$(shasum -a 256 "public/$asset" | cut -c1-12)"
-  for page in "$stage"/*.html "$stage"/work/index.html "$stage"/work/*/index.html; do
+  for page in "$stage"/*.html "$stage"/{work,projects,news}/index.html "$stage"/{work,projects,news}/*/index.html; do
     # 404.html is served at any depth, so it links root-relative: "/style.css".
     sed -i '' "s|\"\(/\{0,1\}\)$asset\"|\"\1$asset?v=$hash\"|" "$page"
   done

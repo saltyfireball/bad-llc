@@ -1,0 +1,17 @@
+{
+  "slug": "haunted-home-assistant",
+  "name": "Haunted Home Assistant",
+  "pitch": "Smart lights that dim on their own at 3 AM. It's a feature.",
+  "problem": "Smart homes felt too predictable.",
+  "solution": "An integration that adds unexplained events to your automations at random.",
+  "results": [
+    "Lights dimmed 17 times with no trigger",
+    "The garage opened once. We're looking into that.",
+    "4.8 stars, \"would be haunted again\""
+  ],
+  "quote": {
+    "text": "Nobody is home. The kettle is on.",
+    "who": "Activity log"
+  },
+  "image": "art.svg"
+}

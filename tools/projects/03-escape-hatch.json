@@ -1,0 +1,17 @@
+{
+  "slug": "escape-hatch",
+  "name": "Escape Hatch",
+  "pitch": "Enterprise-grade meeting exit infrastructure. Trusted by people who have met Gary.",
+  "problem": "Meetings have entrances. Almost none have exits.",
+  "solution": "A scheduled check-in text. No reply in five minutes and your phone rings with a pre-agreed emergency.",
+  "results": [
+    "100% of users successfully remembered a dentist appointment",
+    "41 minutes saved per meeting (median)",
+    "Gary remains unaware"
+  ],
+  "quote": {
+    "text": "I had to take this. It was the alarm company. Again.",
+    "who": "Satisfied customer"
+  },
+  "image": "art.svg"
+}
