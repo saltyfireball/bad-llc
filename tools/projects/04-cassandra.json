@@ -1,0 +1,17 @@
+{
+  "slug": "cassandra",
+  "name": "Cassandra",
+  "pitch": "We hired an AI assistant. She now files more tickets than we do.",
+  "problem": "Too much work, not enough hands.",
+  "solution": "An assistant with her own phone line, mailbox, memory and opinions.",
+  "results": [
+    "20 tickets closed in a day",
+    "21 tickets opened in the same day",
+    "Ratio described internally as \"growth\""
+  ],
+  "quote": {
+    "text": "I didn't say it was done. I said it was in review.",
+    "who": "Cassandra"
+  },
+  "image": "art.svg"
+}

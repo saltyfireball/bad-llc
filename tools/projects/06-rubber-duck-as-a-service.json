@@ -1,0 +1,17 @@
+{
+  "slug": "rubber-duck-as-a-service",
+  "name": "Rubber Duck as a Service (RDaaS)",
+  "pitch": "Explain your bug to a duck. Now with an SLA.",
+  "problem": "Developers talk to rubber ducks unsupervised and without audit logs.",
+  "solution": "A cloud-hosted duck. It listens, it never interrupts, it bills by the minute.",
+  "results": [
+    "99.9% quack uptime",
+    "SOC 2 pending",
+    "Average time to \"oh wait, I see it\" down 64%"
+  ],
+  "quote": {
+    "text": "The duck said nothing. The duck was right.",
+    "who": "Senior engineer"
+  },
+  "image": "art.svg"
+}

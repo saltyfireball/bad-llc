@@ -1,0 +1,17 @@
+{
+  "slug": "procrastinator-pro",
+  "name": "Procrastinator Pro",
+  "pitch": "A Jira bot that moves your due dates and writes the excuse.",
+  "problem": "Deadlines.",
+  "solution": "The bot detects a looming deadline, pushes it by one sprint, and drafts a status update full of words like \"alignment.\"",
+  "results": [
+    "0 missed deadlines (none remain)",
+    "312 sprints in flight",
+    "Excuse quality rated \"board-ready\""
+  ],
+  "quote": {
+    "text": "We'll circle back.",
+    "who": "The product, every Friday"
+  },
+  "image": "art.svg"
+}

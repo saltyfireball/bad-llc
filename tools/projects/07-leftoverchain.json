@@ -1,0 +1,17 @@
+{
+  "slug": "leftoverchain",
+  "name": "LeftoverChain",
+  "pitch": "An immutable ledger of who ate whose lunch.",
+  "problem": "Office fridge disputes resolved by vibes.",
+  "solution": "Every container is minted on-chain. Every bite is a transaction.",
+  "results": [
+    "1,204 yogurts tracked",
+    "3 HR investigations closed",
+    "1 friendship ended by cryptographic proof"
+  ],
+  "quote": {
+    "text": "The blockchain doesn't lie, Brenda.",
+    "who": "Anonymous"
+  },
+  "image": "art.svg"
+}

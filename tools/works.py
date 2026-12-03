@@ -12,81 +12,22 @@ Stdlib only. ASCII only; page copy is UTF-8 in the JSON.
 """
 import json
 import sys
-from html import escape
 from pathlib import Path
+
+import site_chrome as site
+from site_chrome import e
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "tools" / "works"
 OUT = ROOT / "public" / "work"
-SITE = "https://bad.llc"
 
 
-def e(s):
-    return escape(str(s), quote=True)
-
-
-def head(title, desc, path, image, depth_note=""):
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/kit/v1/tokens.css">
-<link rel="stylesheet" href="/kit/v1/footer.css">
-<link rel="stylesheet" href="/style.css">
-<script src="/work.js" defer></script>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Bad Omen">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE}{path}">
-<meta property="og:image" content="{SITE}{image}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(title)}">
-<meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{SITE}{image}">
-</head>
-<body class="work-page">
-<a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
-  <a class="topbar-mark" href="/">Bad Omen</a>
-  <nav aria-label="Site"><ul>
-    <li><a href="/work/">Our work</a></li>
-    <li><a href="/#services">Services</a></li>
-  </ul></nav>
-</header>
-"""
+def head(title, desc, path, image):
+    return site.head(title, desc, path, image, current="/work/")
 
 
 def foot():
-    return """
-<footer class="bo-foot">
-  <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
-  <p>Every work on this page is fake. The budget is the most real part.</p>
-  <div class="bo-foot-band">
-    <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
-    <nav class="bo-foot-nav" aria-label="Bad Omen projects">
-      <ul>
-        <li><a href="https://bad.llc" aria-current="page">bad.llc</a></li>
-        <li><a href="https://cassie.sh">cassie.sh</a></li>
-        <li><a href="https://carrie.sh">carrie.sh</a></li>
-        <li><a href="https://github.com/saltyfireball/orca">Orca</a></li>
-      </ul>
-    </nav>
-  </div>
-</footer>
-</body>
-</html>
-"""
+    return site.foot("Every work on this page is fake. The budget is the most real part.")
 
 
 def section(n, kicker, h, inner, sid):

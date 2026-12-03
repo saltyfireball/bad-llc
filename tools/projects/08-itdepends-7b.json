@@ -1,0 +1,17 @@
+{
+  "slug": "itdepends-7b",
+  "name": "ItDepends-7B",
+  "pitch": "A language model fine-tuned on 40,000 hours of consulting.",
+  "problem": "Clients kept getting straight answers.",
+  "solution": "A model that responds to every question, at any length, with a variation of \"it depends.\"",
+  "results": [
+    "100% answer consistency",
+    "$480/hour inference cost (by design)",
+    "Shortlisted by 3 Fortune 500 boards"
+  ],
+  "quote": {
+    "text": "Should we use it? It depends.",
+    "who": "ItDepends-7B, on itself"
+  },
+  "image": "art.svg"
+}

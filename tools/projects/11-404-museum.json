@@ -1,0 +1,17 @@
+{
+  "slug": "404-museum",
+  "name": "404 Museum",
+  "pitch": "A gallery of beautiful error pages, curated, that leads nowhere.",
+  "problem": "Error pages are wasted canvases.",
+  "solution": "A museum where every exhibit is a page that is not there.",
+  "results": [
+    "2,300 visitors, all lost",
+    "0 exhibits found",
+    "Gift shop also returns 404"
+  ],
+  "quote": {
+    "text": "I came for one thing and found nothing. Five stars.",
+    "who": "Visitor"
+  },
+  "image": "art.svg"
+}

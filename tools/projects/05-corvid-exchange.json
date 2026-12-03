@@ -1,0 +1,17 @@
+{
+  "slug": "corvid-exchange",
+  "name": "Corvid Exchange",
+  "pitch": "A barter economy for crows. Now accepting bottle caps.",
+  "problem": "Local crows held significant wealth in shiny objects with no liquid market.",
+  "solution": "A peanut-backed exchange operating out of one backyard, with quarterly earnings calls held on the fence.",
+  "results": [
+    "Peanut Index up 12% QoQ",
+    "1 crow appointed CFO after bringing back a house key",
+    "SEC has not returned our calls"
+  ],
+  "quote": {
+    "text": "Caw.",
+    "who": "CFO, on forward guidance"
+  },
+  "image": "art.svg"
+}

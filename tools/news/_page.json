@@ -1,0 +1,18 @@
+{
+  "masthead": "BAD NEWS",
+  "tagline": "All the news that's unfit.",
+  "desk": [
+    [
+      "Anchor desk",
+      "the Crow"
+    ],
+    [
+      "Weather",
+      "the Cat (wrong every time)"
+    ],
+    [
+      "Field reporter",
+      "the Opossum (plays dead when things go live)"
+    ]
+  ]
+}
