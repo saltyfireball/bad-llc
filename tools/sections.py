@@ -31,6 +31,7 @@ from html import escape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import research
 import site_chrome as site
 from site_chrome import e
 
@@ -448,7 +449,7 @@ def feed(page, items):
 
 
 def build():
-    out = {}
+    out = research.build(ROOT)
     news_page, items = load("news")
     page, projects = load("projects")
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
