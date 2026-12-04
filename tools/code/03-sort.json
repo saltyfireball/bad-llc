@@ -1,0 +1,13 @@
+{
+  "slug": "sorting-numbers",
+  "title": "Sorting Numbers",
+  "date": "2026-12-01",
+  "dek": "A cursed snippet. It does what it says.",
+  "meta": [["Language", "JavaScript"], ["Status", "Cursed"], ["Tried by", "Us"]],
+  "blocks": [
+    {"h": "The snippet", "code": "[10, 9, 1].sort()\n// [1, 10, 9]"},
+    {"h": "Analysis", "p": [
+      "Sort compares values as text unless it is told otherwise. As text, ten comes before nine, because one comes before nine. The result is correct. It is correct in a way that no one wanted.",
+      "The fix is a comparison function. We recommend it. We also recommend not being surprised, which has proven harder."]}
+  ]
+}

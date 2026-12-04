@@ -163,6 +163,12 @@ page per idea. Its drawings (`scene`, and a flow diagram from `exhibit`) come fr
 are written beside the pages only when the section is live. Real and invented ideas sit side by side and
 nothing marks which is which.
 
+`/movies/` (Bad Movies), `/reviews/` (Bad Reviews) and `/code/` (Bad Code), BAD-1459, are three small post
+sections built by `tools/posts.py`: `tools/movies`, `tools/reviews` and `tools/code` each hold `_page.json`
+and one `NN-SLUG.json` per post (title, date, dek, meta, blocks). A movie post can carry a `video` and a
+`link`; the first one reuses the trailer already in `public/work/cake-pop-demon-hunters/` and links to its
+page, which stays at `/work/` (no move, no redirect).
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and
