@@ -1064,6 +1064,67 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
   .has-menu .topbar-nav a { display: block; padding: 1rem .25rem; font-size: .875rem; }
 }
 
+/* The Bad ___ dropdown in the header, driven by tools/bad_sections.json (BAD-1455).
+   Without JavaScript the list simply shows under its label; with it, nav.js adds .has-dd. */
+.topbar-dd { position: relative; }
+.topbar-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .55rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.topbar-dd-btn:hover { text-decoration: underline; text-underline-offset: .4em; }
+.topbar-dd.is-here .topbar-dd-btn { text-decoration: underline; text-decoration-color: var(--bo-red); text-underline-offset: .4em; }
+.has-dd .topbar-dd-btn::after {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  margin-top: -.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.has-dd .topbar-dd.is-open .topbar-dd-btn::after { margin-top: .2rem; transform: rotate(225deg); }
+.topbar .topbar-dd-list { display: block; }
+.topbar-dd-list a { display: block; padding: .7rem 0; }
+.has-dd .topbar-dd-list { display: none; }
+.has-dd .topbar-dd.is-open .topbar-dd-list { display: block; }
+@media (min-width: 48em) {
+  .has-dd .topbar-dd-list {
+    position: absolute;
+    top: 100%;
+    left: -1rem;
+    min-width: 13rem;
+    padding: .4rem 1rem;
+    border: 1px solid var(--bo-ash);
+    background: var(--bo-ink);
+  }
+}
+@media (max-width: 47.99em) {
+  .has-menu .topbar-dd-btn { display: flex; width: 100%; padding: 1rem .25rem; font-size: .875rem; }
+  .has-menu .topbar-dd-list { padding: 0 0 .5rem 1rem; }
+  .has-menu .topbar-dd-list a { padding: .85rem .25rem; }
+  .has-menu .topbar-nav .topbar-dd-list { border-top: 0; }
+}
+
+/* The Bad ___ hub page */
+.bad-hub { max-width: var(--bo-wrap); margin: 0 auto; padding: 1.5rem var(--bo-gut) var(--bo-section); }
+.bad-title { font: 400 clamp(3.5rem, 15vw, 9rem)/.9 var(--bo-display); }
+.bad-lede { margin-top: .75rem; font: italic 300 clamp(1.1rem, 2.6vw, 1.4rem)/1.3 var(--bo-serif); color: var(--bo-bone-2); }
+.bad-list { display: grid; gap: 1rem; margin-top: 2.5rem; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.bad-card a { display: block; height: 100%; padding: 1.5rem; border: 1px solid var(--bo-ash); text-decoration: none; }
+.bad-card a:hover, .bad-card a:focus-visible { border-color: var(--bo-bone); }
+.bad-name { display: block; font: 400 2rem/1 var(--bo-display); }
+.bad-tag { display: block; margin-top: .75rem; font: italic 300 1.1rem/1.4 var(--bo-serif); color: var(--bo-bone-2); }
+
 /* The Staff room band now follows Services, not the hero: one full section gap above it. */
 .section + .staff { padding-top: var(--bo-section); }
 

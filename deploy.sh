@@ -37,7 +37,7 @@ fi
 for asset in style.css nav.js omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
   [ -f "public/$asset" ] || continue
   hash="$("${sha256[@]}" "public/$asset" | cut -c1-12)"
-  for page in "$stage"/*.html "$stage"/{work,projects,news,research}/index.html "$stage"/{work,projects,news,research}/*/index.html; do
+  for page in "$stage"/*.html "$stage"/{work,projects,news,research,bad}/index.html "$stage"/{work,projects,news,research,bad}/*/index.html; do
     [ -f "$page" ] || continue
     # 404.html is served at any depth, so it links root-relative: "/style.css".
     sed -i.bak "s|\"\(/\{0,1\}\)$asset\"|\"\1$asset?v=$hash\"|" "$page"

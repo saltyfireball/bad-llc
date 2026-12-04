@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Bad News",
+    "path": "/news/",
+    "tagline": "Events, reported roughly as they occurred.",
+    "live": true
+  },
+  {
+    "name": "Bad Research",
+    "path": "/research/",
+    "tagline": "Findings. Review is ongoing.",
+    "live": true
+  }
+]

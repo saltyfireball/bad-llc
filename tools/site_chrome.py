@@ -3,17 +3,27 @@
 Used by tools/works.py (Our work) and tools/sections.py (Projects, Bad News, the 404 page and the
 header, footer and teasers it writes into the hand-made home page). Stdlib only, ASCII only.
 """
+import json
 import re
 from html import escape
+from pathlib import Path
 
 SITE = "https://bad.llc"
 CONTACT = "mailto:john@bad.llc"
 
-# The site nav on every page, header and footer alike. (href, label)
+HUB = "/bad/"
+HUB_LABEL = "Bad ___"
+
+# The Bad sections: one registry (tools/bad_sections.json) drives the dropdown, the hub page and the
+# footer. An entry is name, path, tagline and live; an entry that is not live is left out everywhere.
+SECTIONS = tuple(
+    s for s in json.loads((Path(__file__).resolve().parent / "bad_sections.json").read_text(encoding="utf-8")) if s["live"]
+)
+
+# The site nav on every page, header and footer alike. (href, label); HUB stands for the dropdown.
 NAV = (
     ("/projects/", "Projects"),
-    ("/news/", "Bad News"),
-    ("/research/", "Research"),
+    (HUB, HUB_LABEL),
     ("/work/", "Our work"),
     ("/#staff", "Staff"),
     (CONTACT, "Contact"),
@@ -27,8 +37,20 @@ def e(s):
 def nav(current=""):
     """The site header: the mark (home), then the sections. nav.js turns the list into a menu on a phone."""
     cur = ' aria-current="page"'
+    in_hub = current == HUB or current in {x["path"] for x in SECTIONS}
+    sub = "\n".join(
+        f'        <li><a href="{x["path"]}"{cur if x["path"] == current else ""}>{e(x["name"])}</a></li>'
+        for x in ((dict(name="All of it", path=HUB),) + SECTIONS)
+    )
+    dropdown = f"""    <li class="topbar-dd{' is-here' if in_hub else ''}">
+      <button class="topbar-dd-btn" type="button" aria-expanded="false" aria-controls="bad-menu">{HUB_LABEL}</button>
+      <ul id="bad-menu" class="topbar-dd-list">
+{sub}
+      </ul>
+    </li>"""
     items = "\n".join(
-        f'    <li><a href="{href}"{cur if href == current else ""}>{label}</a></li>' for href, label in NAV
+        dropdown if href == HUB else f'    <li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
+        for href, label in NAV
     )
     return f"""<header class="topbar">
   <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
@@ -42,7 +64,9 @@ def nav(current=""):
 
 def foot_nav():
     """The same links again at the bottom of every page, plus home and the Bad News feed."""
-    links = (("/", "Home"),) + NAV + (("/feed.xml", "RSS"),)
+    links = (("/", "Home"),) + tuple(
+        y for href, label in NAV for y in (((HUB, HUB_LABEL),) + tuple((x["path"], x["name"]) for x in SECTIONS) if href == HUB else ((href, label),))
+    ) + (("/feed.xml", "RSS"),)
     items = "".join(f'<li><a href="{href}">{label}</a></li>' for href, label in links)
     return f"""<nav class="bo-foot-nav foot-site" aria-label="Footer"><ul>{items}</ul></nav>"""
 
