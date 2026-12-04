@@ -1025,6 +1025,10 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .topbar-mark { display: inline-flex; align-items: center; gap: .55rem; padding: .35rem 0; }
 .topbar-mark img { width: 2rem; height: 2rem; }
 .topbar-nav a { display: inline-block; padding: .55rem 0; }
+/* The top-level links share the Bad ___ button's 2.75rem box, centred, so all five sit on one
+   baseline (BAD-1465). */
+.topbar-nav > ul { align-items: center; }
+.topbar-nav > ul > li > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .topbar-menu { display: none; }
 .foot-site { margin-top: var(--bo-space-5); }
 .foot-site a { display: inline-block; padding: .35rem 0; }
