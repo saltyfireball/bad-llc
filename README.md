@@ -130,6 +130,15 @@ A new project or story is one JSON file: `deploy.sh` rebuilds the pages before i
 `python3 tools/sections.py` and commit the pages too, since `tests/test_sections.py` fails when they are
 stale.
 
+## Bad ___ hub (BAD-1455)
+
+`/bad/` lists every Bad section, each with a one-line tagline, and the header has a "Bad ___" dropdown
+with the same list. Both come from one registry, `tools/bad_sections.json`: one entry per section with
+`name`, `path`, `tagline` and `live`. A new section is one new entry and a run of `python3 tools/sections.py`
+(commit the pages). An entry with `"live": false` is left out of the hub, the dropdown and the footer
+entirely. `public/nav.js` makes the dropdown work on a tap, Enter or Space; Escape or a tap elsewhere
+closes it. Without JavaScript the list shows open under its label.
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and

@@ -32,6 +32,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import research
+import bad_hub
 import site_chrome as site
 from site_chrome import e
 
@@ -453,6 +454,7 @@ def build():
     news_page, items = load("news")
     page, projects = load("projects")
     out.update(research.build(ROOT))
+    out.update(bad_hub.build(PUBLIC))
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
     for i, p in enumerate(projects):
         out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)
