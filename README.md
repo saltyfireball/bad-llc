@@ -139,6 +139,19 @@ with the same list. Both come from one registry, `tools/bad_sections.json`: one 
 entirely. `public/nav.js` makes the dropdown work on a tap, Enter or Space; Escape or a tap elsewhere
 closes it. Without JavaScript the list shows open under its label.
 
+## Gated sections and Bad Decisions (BAD-1454)
+
+A section whose registry entry is `"live": false` has no pages in `public/` at all: its builder returns
+nothing, so deploy.sh cannot publish it at a guessable URL. To review one, run
+`python3 tools/sections.py --drafts DIR`: it copies `public/` to DIR and builds every section in, live or
+not, without touching `public/`. Going live is flipping `live` to `true`, running `python3 tools/sections.py`
+and committing the pages.
+
+`/decisions/` (Bad Decisions) is postmortems in the standard incident format: one
+`tools/decisions/NN-SLUG.json` each (id, title, date, severity, status, summary, timeline, impact,
+root_cause, changes), built by `tools/decisions.py`. No machine names, hosts, ports or paths in them
+(`tests/test_decisions.py` checks).
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and

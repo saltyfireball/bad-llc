@@ -16,9 +16,14 @@ HUB_LABEL = "Bad ___"
 
 # The Bad sections: one registry (tools/bad_sections.json) drives the dropdown, the hub page and the
 # footer. An entry is name, path, tagline and live; an entry that is not live is left out everywhere.
-SECTIONS = tuple(
-    s for s in json.loads((Path(__file__).resolve().parent / "bad_sections.json").read_text(encoding="utf-8")) if s["live"]
-)
+REGISTRY = tuple(json.loads((Path(__file__).resolve().parent / "bad_sections.json").read_text(encoding="utf-8")))
+SECTIONS = tuple(s for s in REGISTRY if s["live"])
+
+
+def is_live(path):
+    """True when the registry lists the section at `path` as live. A section that is not live has no
+    pages in public/ at all (BAD-1454): its builder skips it unless sections.py --drafts asks for it."""
+    return any(s["path"] == path and s["live"] for s in REGISTRY)
 
 # The site nav on every page, header and footer alike. (href, label); HUB stands for the dropdown.
 NAV = (

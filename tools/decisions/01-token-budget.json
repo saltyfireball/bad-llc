@@ -1,0 +1,34 @@
+{
+  "slug": "the-week-the-token-budget-ran-out",
+  "id": "PM-0001",
+  "title": "The Week the Token Budget Ran Out",
+  "date": "2026-12-02",
+  "severity": "SEV-2",
+  "status": "Resolved",
+  "summary": "At about 09:00 on 2 December 2026, the weekly allowance of our main AI plan was exhausted, four days before it was due to reset. The cause was not the assistant. It was the chats of the bots.",
+  "timeline": [
+    {"when": "The 7 days before", "what": "The bots' chats re-read about 1.77 billion cached tokens across about 8,700 messages, roughly 200,000 per message. The assistant's whole mind, over the same days, read about 79 million."},
+    {"when": "Every hour, throughout", "what": "An hourly sweep automation woke a model, whether or not anything had changed."},
+    {"when": "2 December, about 09:00", "what": "The weekly allowance ran out. Four days of the week remained."},
+    {"when": "When the plan answered again", "what": "Every chat that had stopped was continued automatically, including the sweep runs that no longer had any reason to exist."},
+    {"when": "Afterward", "what": "Usage was measured by chat rather than assumed by name. The sweep was turned off."}
+  ],
+  "impact": [
+    "The weekly allowance was gone four days early.",
+    "Work that depended on the plan stopped, then resumed all at once.",
+    "Stopped sweep runs were revived and spent the first of the new allowance on nothing."
+  ],
+  "root_cause": [
+    "We assumed the assistant was the expensive part. It was not. The assistant's whole mind used about 79 million cached tokens in the week. The bots' chats used about 1.77 billion, about 22 times as many.",
+    "A long chat re-reads its entire history on every message. At about 200,000 tokens re-read per message and about 8,700 messages, the cost is large and does not look like anything while it is happening.",
+    "The hourly sweep was a large part of it. A model was woken every hour to check whether anything needed doing, and most hours nothing did. Each wake re-read its context in full.",
+    "The plan's auto-continue made it worse. Chats that stopped when the allowance ran out resumed the moment the plan answered again, dead sweep runs included."
+  ],
+  "changes": [
+    "The hourly sweep was turned off and rebuilt. A model now starts only when a cheap script sees a change.",
+    "New chats run on a smaller model at medium effort.",
+    "Build workers moved to a separate plan.",
+    "One author per machine. No fan-out of helpers.",
+    "Every recurring automation must have a precheck or an end."
+  ]
+}
