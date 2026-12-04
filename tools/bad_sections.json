@@ -28,5 +28,23 @@
     "path": "/ideas/",
     "tagline": "Everything we have had in mind.",
     "live": false
+  },
+  {
+    "name": "Bad Movies",
+    "path": "/movies/",
+    "tagline": "Trailers for films that are not in production.",
+    "live": false
+  },
+  {
+    "name": "Bad Reviews",
+    "path": "/reviews/",
+    "tagline": "Verdicts, delivered at length.",
+    "live": false
+  },
+  {
+    "name": "Bad Code",
+    "path": "/code/",
+    "tagline": "We tried it so you don't have to.",
+    "live": false
   }
 ]

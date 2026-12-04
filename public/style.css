@@ -1217,3 +1217,10 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .idea-p { max-width: 44rem; margin: 0 0 1rem; font: 300 1.2rem/1.6 var(--bo-serif); }
 .idea-exhibit { max-width: 44rem; margin: 1.5rem 0 0; }
 .idea-exhibit img { display: block; width: 100%; height: auto; border: 1px solid var(--bo-line); }
+
+/* Bad Movies, Bad Reviews, Bad Code: posts (BAD-1459) */
+.post-body { max-width: 44rem; margin-left: auto; margin-right: auto; padding-left: var(--bo-gut); padding-right: var(--bo-gut); }
+.post-h { margin: 2rem 0 .75rem; font: 400 clamp(1.6rem, 4vw, 2.25rem)/1.1 var(--bo-display); }
+.post-h:first-child { margin-top: 0; }
+.post-code { margin: 0 0 1.25rem; padding: 1rem; overflow-x: auto; border: 1px solid var(--bo-line); background: var(--bo-ink-2); font: .8125rem/1.6 var(--bo-mono); color: var(--bo-bone-2); }
+.cs-hero .work-video { width: 100%; max-width: 56rem; margin: 1.5rem auto 0; }

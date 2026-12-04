@@ -1,0 +1,16 @@
+{
+  "slug": "cake-pop-demon-hunters",
+  "title": "Cake-Pop Demon Hunters",
+  "date": "2026-12-04",
+  "dek": "Three cake-pops. No arms. No legs. One oven.",
+  "meta": [["Release", "Coming summer 2029"], ["Rated", "PG-13 for intense sugar and brief crumbling"], ["Trailer", "2:04"]],
+  "video": {"src": "/work/cake-pop-demon-hunters/trailer.mp4", "poster": "/work/cake-pop-demon-hunters/poster.jpg", "label": "Trailer, 2 minutes 4 seconds. Cake-pops on sticks hop through a burning city toward a very large oven."},
+  "link": {"href": "/work/cake-pop-demon-hunters/", "label": "Production notes, cast and stills"},
+  "blocks": [
+    {"h": "Synopsis", "p": [
+      "When darkness rises, only three heroes are sweet enough to stop it. They have no arms and no legs. They have sticks.",
+      "Every night a rift opens over the city, and every night the Sourdough Boys come through it. Standing between them and the kitchen counter is a trio of cake-pops: Sprinkles, Velvet and Funfetti. They cannot run. They hop."]},
+    {"h": "Notes on the trailer", "p": [
+      "The trailer was rendered on a single graphics card. The film has not been started. Both statements have been reviewed and found to be accurate."]}
+  ]
+}

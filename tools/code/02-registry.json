@@ -1,0 +1,17 @@
+{
+  "slug": "one-list-three-surfaces",
+  "title": "One List, Three Surfaces",
+  "date": "2026-12-02",
+  "dek": "A small JSON file that decides what the site is allowed to show.",
+  "meta": [["Language", "JSON, Python"], ["Status", "In production"], ["Tried by", "Us"]],
+  "blocks": [
+    {"h": "What happened", "p": [
+      "The site has sections. Each section needs to appear in a menu, on an index page and in the footer. We tried listing it in all three places. We then tried to remember to do that.",
+      "Now there is one file. Each entry has a name, a path, a tagline and a flag. The menu, the index page and the footer are generated from it. An entry whose flag is off is not shown anywhere, and its pages are not built."]},
+    {"h": "The file", "code": "{\n  \"name\": \"Bad Code\",\n  \"path\": \"/code/\",\n  \"tagline\": \"We tried it so you don't have to.\",\n  \"live\": false\n}"},
+    {"h": "What we learned", "list": [
+      "A list that is written once cannot disagree with itself.",
+      "Hiding a link is not hiding a page. If the page is built, it has an address. The flag has to stop the build.",
+      "Adding a section is now one entry. We have added several."]}
+  ]
+}

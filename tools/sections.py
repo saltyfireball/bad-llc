@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 import company
 import decisions
 import ideas
+import posts
 import research
 import bad_hub
 import site_chrome as site
@@ -463,6 +464,7 @@ def build(drafts=False):
     out.update(decisions.build(ROOT, drafts))
     out.update(company.build(ROOT, drafts))
     out.update(ideas.build(ROOT, drafts))
+    out.update(posts.build(ROOT, drafts))
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
     for i, p in enumerate(projects):
         out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)

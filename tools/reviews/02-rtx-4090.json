@@ -1,0 +1,18 @@
+{
+  "slug": "geforce-rtx-4090",
+  "title": "GeForce RTX 4090: A Review",
+  "date": "2026-12-03",
+  "dek": "A graphics card, used for rendering, local models and the occasional trailer.",
+  "meta": [["Product", "GeForce RTX 4090, 24 GB"], ["Tested", "Several months, in a closet"], ["Verdict", "9 of 10"]],
+  "blocks": [
+    {"h": "Overview", "p": [
+      "The card has 24 GB of memory and a rated board power of 450 W. It occupies most of the case, and by any reasonable measure most of the room. We tested it in a closet, which we do not recommend, and which it did not seem to mind."]},
+    {"h": "Use in the field", "p": [
+      "It renders frames for animated work, runs local language models and holds a lot of images in memory at once. Jobs borrow it one at a time. When a job is finished, it is given back, and the card waits.",
+      "Its largest single task to date was a 2:04 trailer for a film that does not exist. The trailer is finished. The film has not been started. The card has been consulted on neither fact."]},
+    {"h": "Power and heat", "p": [
+      "It draws what the rating says it draws. The closet is warmer than it was. We have decided to describe this as a feature of the closet."]},
+    {"h": "Verdict", "p": [
+      "Nine out of ten. The missing point is for the power cable, which required a conversation. Would be borrowed again."]}
+  ]
+}

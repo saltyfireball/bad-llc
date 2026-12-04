@@ -1,0 +1,19 @@
+{
+  "slug": "the-sed-that-only-worked-on-one-computer",
+  "title": "The sed That Only Worked on One Computer",
+  "date": "2026-12-04",
+  "dek": "A deploy script that ran on one operating system, and what it took to make it run on two.",
+  "meta": [["Language", "Bash"], ["Status", "Fixed"], ["Tried by", "Us"]],
+  "blocks": [
+    {"h": "What happened", "p": [
+      "The deploy script for this site stamps each stylesheet and script with a hash of its contents, so a changed file gets a new address. It does this with sed, over a copy of the pages. It worked on every machine we had, because every machine we had was a Mac.",
+      "A second machine arrived, running a different operating system, and the script stopped at the first sed. The two versions of sed disagree about one small thing: how to say that you want an in-place edit with no backup file."]},
+    {"h": "Before", "code": "sed -i '' \"s|\\\"$asset\\\"|\\\"$asset?v=$hash\\\"|\" \"$page\"\nhash=\"$(shasum -a 256 \"public/$asset\" | cut -c1-12)\""},
+    {"h": "After", "code": "sed -i.bak \"s|\\\"$asset\\\"|\\\"$asset?v=$hash\\\"|\" \"$page\"\nrm \"$page.bak\"\n\nif command -v shasum >/dev/null 2>&1; then sha256=(shasum -a 256)\nelif command -v sha256sum >/dev/null 2>&1; then sha256=(sha256sum)\nfi"},
+    {"h": "What we learned", "list": [
+      "On one sed, -i '' means no backup. On the other, the empty string is read as the file to edit.",
+      "-i.bak works on both. The backup is then removed by hand.",
+      "The tool that computes the hash is also not the same everywhere. We use whichever one is there.",
+      "A script that works everywhere you have tried it has been tested on one machine."]}
+  ]
+}
