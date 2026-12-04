@@ -1,7 +1,7 @@
-"""Bad Movies, Bad Reviews and Bad Code (BAD-1459): three small post sections from one builder.
+"""Bad Movies, Bad Reviews, Bad Code (BAD-1459) and Bad Advice (BAD-1460): small post sections from one builder.
 
 tools/movies, tools/reviews and tools/code each hold _page.json (the section's copy) and one
-NN-SLUG.json per post: slug, title, date, dek, meta [[key, value]], blocks [{h, p[], list[], code}],
+NN-SLUG.json per post: slug, title, date, dek, meta [[key, value]], blocks [{h, q[] (a reader's letter), p[], list[], code}],
 and for a movie "video" {src, poster, label} and "link" {href, label}. Posts run newest first.
 Each section is built only when the registry (tools/bad_sections.json) lists its path as live, or
 when sections.py --drafts asks for it. The video of a movie is the file already in /work/; nothing
@@ -13,7 +13,7 @@ from datetime import date
 import site_chrome as site
 from site_chrome import e
 
-SECTIONS = {"movies": "/movies/", "reviews": "/reviews/", "code": "/code/"}
+SECTIONS = {"movies": "/movies/", "reviews": "/reviews/", "code": "/code/", "advice": "/advice/"}
 NEED = ("slug", "title", "date", "dek", "meta", "blocks")
 
 
@@ -41,6 +41,8 @@ def block(b):
     out = []
     if b.get("h"):
         out.append(f'    <h2 class="post-h">{e(b["h"])}</h2>')
+    if b.get("q"):
+        out.append("    <blockquote class=\"post-letter\">\n" + "\n".join(f"      <p>{e(x)}</p>" for x in b["q"]) + "\n    </blockquote>")
     out += [f'    <p class="idea-p">{e(x)}</p>' for x in b.get("p", [])]
     if b.get("list"):
         out.append('    <ul class="pm-bullets">\n' + "\n".join(f"      <li>{e(x)}</li>" for x in b["list"]) + "\n    </ul>")

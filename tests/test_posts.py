@@ -35,6 +35,16 @@ class Posts(unittest.TestCase):
         if not any(site_chrome.is_live(p) for p in posts.SECTIONS.values()):
             self.assertNotIn("Bad Code", (ROOT / "public/bad/index.html").read_text(encoding="utf-8"))
 
+    def test_advice_columns_have_letters_with_answers_and_no_labels(self):
+        _, items = posts.load(ROOT, "advice")
+        for post in items:
+            self.assertGreaterEqual(len(post["blocks"]), 3)
+            for b in post["blocks"]:
+                self.assertTrue(b.get("q") and b.get("p"), post["slug"])
+        text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "tools/advice").glob("*.json")).lower()
+        for word in ("joke", "satire", "good answer", "bad answer"):
+            self.assertNotIn(word, text)
+
     def test_nothing_private_in_the_copy(self):
         text = "".join(p.read_text(encoding="utf-8") for k in posts.SECTIONS for p in (ROOT / "tools" / k).glob("*.json"))
         for pat in (r"m5mac", r"m2mac", r"kif\b", r"roberto", r"@[\w-]+\.", r"https?://", r"/Users/", r"~/", r"zoidberg"):

@@ -1,0 +1,24 @@
+{
+  "slug": "the-first-column",
+  "title": "Ask the Desk, No. 1",
+  "date": "2026-12-04",
+  "dek": "Five readers write in. The desk answers all five.",
+  "meta": [["Column", "No. 1"], ["Letters", "5"], ["Answered", "5"]],
+  "blocks": [
+    {"h": "I was invited to a meeting with no agenda",
+     "q": ["Dear Desk, I have been asked to attend a one-hour meeting. There is no agenda and no one will say what it is for. Should I go? Signed, Calendar Hostage"],
+     "p": ["Ask for the agenda in writing. If one arrives, go. If none arrives, decline, and say that you will gladly read the notes. A meeting that cannot say what it is for will not become clear by being attended."]},
+    {"h": "Forty open tabs",
+     "q": ["Dear Desk, I have forty browser tabs open. Each one is something I meant to read. I can no longer find the one I am using. Signed, Overcommitted"],
+     "p": ["Close them all. A tab is not a promise, and you have not kept these. If something matters, it will come back to you. If it does not, you have saved yourself an afternoon."]},
+    {"h": "The build has been broken for three weeks",
+     "q": ["Dear Desk, the build on our team has been broken for three weeks. I am almost certain nobody has noticed. Do I say something? Signed, Quietly Aware"],
+     "p": ["Say something today. Three weeks is not a secret, it is a date, and someone will eventually read it back to you. It is better to be the person who reported it than the person who knew."]},
+    {"h": "The cat and the deploy",
+     "q": ["Dear Desk, my cat sits on the keyboard during deploys and has twice pressed Enter. Signed, Held Hostage"],
+     "p": ["Feed the cat before the deploy, not after. Do not deploy on a Friday. Neither of these will fix the cat, but both will fix the Friday."]},
+    {"h": "A houseplant that does not respect me",
+     "q": ["Dear Desk, I have a houseplant that I believe does not respect me. It leans away. Signed, Watering Daily"],
+     "p": ["You are watering it daily because you are anxious, and it has noticed. Water it once a week, at the same time, and say nothing. The plant is not leaning away from you. It is leaning toward the window, and the window is more reliable than you are."]}
+  ]
+}
