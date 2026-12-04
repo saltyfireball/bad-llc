@@ -46,5 +46,11 @@
     "path": "/code/",
     "tagline": "We tried it so you don't have to.",
     "live": false
+  },
+  {
+    "name": "Bad Advice",
+    "path": "/advice/",
+    "tagline": "Your questions, answered by the desk.",
+    "live": false
   }
 ]

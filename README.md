@@ -169,6 +169,10 @@ and one `NN-SLUG.json` per post (title, date, dek, meta, blocks). A movie post c
 `link`; the first one reuses the trailer already in `public/work/cake-pop-demon-hunters/` and links to its
 page, which stays at `/work/` (no move, no redirect).
 
+`/advice/` (Bad Advice, BAD-1460) is a fourth post section on the same builder: `tools/advice/`, one post per
+column, each block a reader's letter (`q`) and the desk's answer (`p`). Letters are invented and nothing marks
+which answers are the good ones. (Bad Week, the other half of that card, is not built.)
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and
