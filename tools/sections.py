@@ -33,6 +33,7 @@ from html import escape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import company
 import decisions
 import research
 import bad_hub
@@ -459,6 +460,7 @@ def build(drafts=False):
     out.update(research.build(ROOT))
     out.update(bad_hub.build(PUBLIC))
     out.update(decisions.build(ROOT, drafts))
+    out.update(company.build(ROOT, drafts))
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
     for i, p in enumerate(projects):
         out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)

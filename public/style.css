@@ -1204,3 +1204,11 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .pm-bullets li::before { content: "\2014\00a0"; color: var(--bo-ash); }
 .pm-p { max-width: 44rem; margin: 0 0 1rem; }
 @media (min-width: 48em) { .pm-timeline li { grid-template-columns: 13rem 1fr; } }
+
+/* Bad Company: the staff page (BAD-1457) */
+.staff-grid { display: grid; gap: 1rem; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.staff-card { padding: 1.25rem; border: 1px solid var(--bo-ash); }
+.staff-card img { display: block; width: 100%; max-width: 10rem; height: auto; aspect-ratio: 1; margin: 0 0 1rem; object-fit: contain; background: var(--bo-ink-2); }
+.staff-card h2 { font: 400 1.75rem/1 var(--bo-display); }
+.staff-card-role { margin-top: .5rem; font: .75rem/1.4 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bo-ash-lt); }
+.staff-card p:last-child { margin-top: .75rem; font: 300 1.05rem/1.5 var(--bo-serif); color: var(--bo-bone-2); }
