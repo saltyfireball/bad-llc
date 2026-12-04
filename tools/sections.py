@@ -18,12 +18,14 @@ hand-made public/index.html: the header, the Bad News and Projects teasers and t
 between <!-- NAME --> and <!-- /NAME --> markers (BAD-1402).
 
     python3 tools/sections.py            write public/projects/**, public/news/** and the pages above
+    python3 tools/sections.py --drafts DIR  copy public/ to DIR with the sections that are not live built in
     python3 tools/sections.py --check    exit 1 if the committed pages are stale (tests use this)
 
 deploy.sh runs this before it publishes. Stdlib only. ASCII only; page copy is UTF-8 in the JSON.
 """
 import json
 import re
+import shutil
 import sys
 from datetime import datetime
 from email.utils import format_datetime
@@ -31,6 +33,7 @@ from html import escape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import decisions
 import research
 import bad_hub
 import site_chrome as site
@@ -449,12 +452,13 @@ def feed(page, items):
 """
 
 
-def build():
+def build(drafts=False):
     out = {}
     news_page, items = load("news")
     page, projects = load("projects")
     out.update(research.build(ROOT))
     out.update(bad_hub.build(PUBLIC))
+    out.update(decisions.build(ROOT, drafts))
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
     for i, p in enumerate(projects):
         out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)
@@ -470,6 +474,17 @@ def build():
 
 
 def main():
+    if "--drafts" in sys.argv:
+        # A copy of public/ with the sections that are not live built in, for screenshots and review.
+        # Nothing here touches public/.
+        out = Path(sys.argv[sys.argv.index("--drafts") + 1]).resolve()
+        shutil.copytree(PUBLIC, out, dirs_exist_ok=True)
+        for p, h in build(drafts=True).items():
+            dest = out / p.relative_to(PUBLIC)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(h, encoding="utf-8")
+        print(f"drafts built in {out}")
+        return
     pages = build()
     if "--check" in sys.argv:
         stale = [str(p.relative_to(ROOT)) for p, h in pages.items() if not p.exists() or p.read_text(encoding="utf-8") != h]

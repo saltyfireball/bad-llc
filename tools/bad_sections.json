@@ -10,5 +10,11 @@
     "path": "/research/",
     "tagline": "Findings. Review is ongoing.",
     "live": true
+  },
+  {
+    "name": "Bad Decisions",
+    "path": "/decisions/",
+    "tagline": "Incidents, reviewed in the standard format.",
+    "live": false
   }
 ]

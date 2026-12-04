@@ -1184,3 +1184,23 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 /* 404 */
 .lost-museum { max-width: 34rem; margin-top: 1rem; color: var(--bo-bone-2); }
 .lost-page .hero { min-height: calc(100vh - 12rem); min-height: calc(100svh - 12rem); }
+
+/* Bad Decisions: postmortems (BAD-1456) */
+.pm-list { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.pm-row a { display: block; padding: 1.5rem; border: 1px solid var(--bo-ash); text-decoration: none; }
+.pm-row a:hover, .pm-row a:focus-visible { border-color: var(--bo-bone); }
+.pm-meta { display: block; font: .75rem/1.4 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bo-ash-lt); }
+.pm-hl { display: block; margin-top: .6rem; font: 400 clamp(1.6rem, 4vw, 2.25rem)/1.1 var(--bo-display); }
+.pm-sum { display: block; margin-top: .75rem; max-width: 60ch; font: 300 1.1rem/1.5 var(--bo-serif); color: var(--bo-bone-2); }
+.pm-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 2rem; margin-top: 1.25rem; font: .75rem/1.4 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; }
+.pm-facts dt { color: var(--bo-ash-lt); }
+.pm-facts dd { margin: 0; }
+.pm-facts div { display: flex; gap: .6rem; }
+.pm-timeline, .pm-bullets { max-width: 44rem; margin: 0; padding: 0; list-style: none; }
+.pm-timeline li { display: grid; gap: .25rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--bo-line); }
+.pm-when { font: .75rem/1.5 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bo-ash-lt); }
+.pm-what, .pm-p, .pm-bullets li { font: 300 1.15rem/1.6 var(--bo-serif); }
+.pm-bullets li { padding: .6rem 0 .6rem 1.25rem; border-top: 1px solid var(--bo-line); text-indent: -1.25rem; }
+.pm-bullets li::before { content: "\2014\00a0"; color: var(--bo-ash); }
+.pm-p { max-width: 44rem; margin: 0 0 1rem; }
+@media (min-width: 48em) { .pm-timeline li { grid-template-columns: 13rem 1fr; } }

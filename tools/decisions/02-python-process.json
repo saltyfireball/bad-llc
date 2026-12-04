@@ -1,0 +1,33 @@
+{
+  "slug": "the-40-gb-python-process",
+  "id": "PM-0002",
+  "title": "The 40 GB Python Process That Ate a Workstation",
+  "date": "2026-12-02",
+  "severity": "SEV-3",
+  "status": "Resolved",
+  "summary": "At 09:27 on 2 December 2026, a workstation with 36 GB of RAM ran out of memory. The largest process was a local code-search server written in Python, at 37.5 GB resident after about four days of uptime. It had a memory leak.",
+  "timeline": [
+    {"when": "About 4 days before", "what": "The code-search server started under the process manager and began serving requests."},
+    {"when": "Throughout", "what": "The dashboard polled the server every few seconds. Each poll read the whole index to use a few columns of it."},
+    {"when": "2 December, 09:27", "what": "The workstation hit an out-of-memory kill. The search server was the largest process at 37.5 GB resident, after about 84,000 requests. Swap was 20.5 GB used of 21.5 GB."},
+    {"when": "09:28", "what": "The process manager restarted the server."},
+    {"when": "Later that day", "what": "Stopgap: the process manager now restarts the server whenever it passes 4 GB."},
+    {"when": "Later that day", "what": "The leak was found and fixed."}
+  ],
+  "impact": [
+    "The workstation exhausted its memory and nearly all of its swap.",
+    "Search was unavailable until the restart at 09:28.",
+    "One process was permanently placed on a 4 GB limit."
+  ],
+  "root_cause": [
+    "Several dashboard routes read every row of the index, 209,000 records and about 3.4 GB of vectors, to select a few metadata columns. One route also opened a new connection to the index on every request. The dashboard polled these routes every few seconds.",
+    "The memory was freed. The operating system on the workstation did not take it back: the freed buffers stayed marked as in use, so the process kept growing. A second machine on an older release of the same operating system marks the same buffers as reclaimable, and never showed the problem."
+  ],
+  "changes": [
+    "The routes now read only the columns and rows they use.",
+    "The index's caches have a size limit.",
+    "Indexing takes a lock, so a second run exits instead of racing the first.",
+    "A script now reproduces the leak, and a test checks that the dashboard routes never read the whole index.",
+    "The 4 GB restart limit stays, in the process manager's configuration."
+  ]
+}
