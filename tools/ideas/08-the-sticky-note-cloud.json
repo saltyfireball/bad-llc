@@ -1,0 +1,31 @@
+{
+  "slug": "the-sticky-note-cloud",
+  "name": "The Sticky Note Cloud",
+  "pitch": "Every note you ever stuck to a monitor, stored somewhere above you.",
+  "story": [
+    "A note on a monitor is a decision made once and forgotten daily. We moved them to the cloud, where they can be forgotten at scale.",
+    "Notes are stored, synchronised and gently curled at the corners. Each one is still just as urgent as when it was written, which was weeks ago."
+  ],
+  "problem": "Reminders that fall off the screen.",
+  "solution": "A cloud that holds every reminder, and reminds you of none of them.",
+  "results": [
+    "4,000 notes retained",
+    "0 notes acted on",
+    "Corners curled: all"
+  ],
+  "quote": {
+    "text": "Call back. Urgent. I do not know who.",
+    "who": "Note 1,204"
+  },
+  "scene": "notes",
+  "exhibit": {
+    "caption": "From monitor to cloud.",
+    "nodes": [
+      "Monitor",
+      "Note",
+      "Cloud",
+      "Forgotten"
+    ],
+    "notes": "the last step is automatic"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "slug": "standing-desk-lottery",
+  "name": "Standing Desk Lottery",
+  "pitch": "Every morning, someone is chosen to stand.",
+  "story": [
+    "Standing desks are good for you. Standing is not. The office could not agree who should do it, so we left it to chance.",
+    "Each morning a draw is held. The winner stands until lunch. The rest sit, and are told they are being supported."
+  ],
+  "problem": "A healthy habit that nobody wants to be first at.",
+  "solution": "A fair draw, announced at nine, with no appeals.",
+  "results": [
+    "1 person standing, daily",
+    "Appeals upheld: 0",
+    "Desk height: the winner's"
+  ],
+  "quote": {
+    "text": "I have never won, and I have never checked the draw.",
+    "who": "A person who sits"
+  },
+  "scene": "desk",
+  "exhibit": {
+    "caption": "The draw.",
+    "nodes": [
+      "Names",
+      "Draw",
+      "Winner",
+      "Stand"
+    ],
+    "notes": "the draw is final"
+  }
+}

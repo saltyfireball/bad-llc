@@ -1,0 +1,31 @@
+{
+  "slug": "out-of-office-as-a-service",
+  "name": "Out of Office as a Service",
+  "pitch": "A reply to everything, sent on your behalf, forever.",
+  "story": [
+    "The out-of-office reply is the most honest message a person sends. It says that they are not there and that the matter will be handled eventually. We wondered why it ever had to end.",
+    "The service replies to every message with a date of return that moves back one day each time it is read. Customers report a high level of confidence in the date."
+  ],
+  "problem": "People expect an answer.",
+  "solution": "An answer that is always ready and always promises to be a better one soon.",
+  "results": [
+    "100% of messages acknowledged",
+    "0 messages answered",
+    "Return date: tomorrow"
+  ],
+  "quote": {
+    "text": "I will be back on the next business day.",
+    "who": "The service, every day"
+  },
+  "scene": "office",
+  "exhibit": {
+    "caption": "The return date, over time.",
+    "nodes": [
+      "Message",
+      "Reply",
+      "Tomorrow",
+      "Message"
+    ],
+    "notes": "the loop is the product"
+  }
+}

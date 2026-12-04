@@ -157,6 +157,12 @@ image, bio), built by `tools/company.py`. An image of `"icon"` is a generated ic
 `tools/staff_art.py`, written to `public/company/art/` only when the section is live. The animals,
 Cassandra and Carrie reuse art already on the site. Cassandra's title is a placeholder until John picks one.
 
+`/ideas/` (Bad Ideas, BAD-1458) is the projects page: one `tools/ideas/NN-SLUG.json` per idea (name, pitch,
+story, problem, solution, results, quote, scene, exhibit), built by `tools/ideas.py` into a card grid and a
+page per idea. Its drawings (`scene`, and a flow diagram from `exhibit`) come from `tools/ideas_art.py` and
+are written beside the pages only when the section is live. Real and invented ideas sit side by side and
+nothing marks which is which.
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and

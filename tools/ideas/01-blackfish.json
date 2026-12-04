@@ -1,0 +1,30 @@
+{
+  "slug": "blackfish",
+  "name": "Blackfish",
+  "pitch": "We took a perfectly good workspace and made it ours.",
+  "story": [
+    "The agents needed somewhere to work. A good workspace already existed, built by other people for other purposes. We took a copy and began making changes.",
+    "The copy is now a fork, and the fork has opinions. It keeps the agents' conversations, remembers which of them is doing what, and moves between machines without being asked. It is maintained by one employee, who is also a fish."
+  ],
+  "problem": "A workspace made for one person and one assistant, used by a building full of agents.",
+  "solution": "A custom fork that does not mind the crowd, with the changes kept small enough to be merged back, in theory.",
+  "results": [
+    "1 workspace, many agents",
+    "0 upstream pull requests accepted so far",
+    "Fork described internally as \"temporary\""
+  ],
+  "quote": {
+    "text": "It was fine when I found it.",
+    "who": "The original authors, hypothetically"
+  },
+  "scene": "blackfish",
+  "exhibit": {
+    "caption": "Where the changes go.",
+    "nodes": [
+      "Upstream",
+      "Our fork",
+      "The agents"
+    ],
+    "notes": "the fork is ahead and also behind"
+  }
+}
