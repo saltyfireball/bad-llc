@@ -449,9 +449,10 @@ def feed(page, items):
 
 
 def build():
-    out = research.build(ROOT)
+    out = {}
     news_page, items = load("news")
     page, projects = load("projects")
+    out.update(research.build(ROOT))
     out[PUBLIC / "projects" / "index.html"] = projects_index(page, projects)
     for i, p in enumerate(projects):
         out[PUBLIC / "projects" / p["slug"] / "index.html"] = project_page(page, projects, i)
