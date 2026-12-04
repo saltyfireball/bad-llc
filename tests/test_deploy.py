@@ -50,7 +50,7 @@ class DeployTest(unittest.TestCase):
         self.env.update(PATH=str(self.bin), TEST_ROOT=str(self.root))
         self.stub("secret", "import json\n(root / 'secret-args.json').write_text(json.dumps(sys.argv[1:]))\nprint('test-token')\n")
         self.stub("curl", "(root / 'curl-called').touch()\nprint('{}')\n")
-        self.stub("jq", "print('test-account')\n")
+        self.stub("jq", "sys.stdin.read()\nprint('test-account')\n")
         self.stub("npx", "import shutil\n"
                   "assert os.environ['CLOUDFLARE_API_TOKEN'] == 'test-token'\n"
                   "assert os.environ['CLOUDFLARE_ACCOUNT_ID'] == 'test-account'\n"
