@@ -1,0 +1,31 @@
+{
+  "slug": "the-negotiating-alarm-clock",
+  "name": "The Negotiating Alarm Clock",
+  "pitch": "It wakes you at a time you both agreed on, eventually.",
+  "story": [
+    "An alarm clock does one thing, and people hate it for that. We made one that listens. Set it for six and it asks whether you mean it.",
+    "It opens at six and settles near seven. By the end of the week it and its owner have an understanding, and the understanding is that it is not six."
+  ],
+  "problem": "A rigid alarm and a flexible owner.",
+  "solution": "An alarm that treats the wake time as an opening offer.",
+  "results": [
+    "Average wake time: later",
+    "Snooze: replaced by counteroffer",
+    "Mornings: negotiated"
+  ],
+  "quote": {
+    "text": "Six is not a number. It is a position.",
+    "who": "The alarm clock"
+  },
+  "scene": "alarm",
+  "exhibit": {
+    "caption": "A typical morning.",
+    "nodes": [
+      "06:00 offer",
+      "Counter",
+      "Counter",
+      "07:10 agreed"
+    ],
+    "notes": "both parties claim a win"
+  }
+}

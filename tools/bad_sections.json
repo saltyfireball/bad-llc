@@ -22,5 +22,11 @@
     "path": "/company/",
     "tagline": "Our staff. Reviewed annually.",
     "live": false
+  },
+  {
+    "name": "Bad Ideas",
+    "path": "/ideas/",
+    "tagline": "Everything we have had in mind.",
+    "live": false
   }
 ]

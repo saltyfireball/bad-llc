@@ -1,0 +1,31 @@
+{
+  "slug": "the-phone-assistant",
+  "name": "The Phone Assistant",
+  "pitch": "An AI that answers the phone so a person does not have to.",
+  "story": [
+    "Calls came in. They were answered by a person, who was also doing something else. We gave the phone to an assistant that can talk, listen and take a message, and does all three without sighing.",
+    "It answers in its own voice, says who it is, and keeps a record of every call. Callers have described the experience as \"fine\", \"unsettling\" and \"fine, but unsettling\"."
+  ],
+  "problem": "A phone that rings at the exact moment of every other task.",
+  "solution": "An assistant with a phone line of its own, a voice, and the discipline to take a message.",
+  "results": [
+    "Calls answered: most of them",
+    "Hold music: none",
+    "Callers who asked for a human: noted"
+  ],
+  "quote": {
+    "text": "Hello. This is the assistant. How can I help you at this hour.",
+    "who": "The assistant, on the phone"
+  },
+  "scene": "phone",
+  "exhibit": {
+    "caption": "What happens when the phone rings.",
+    "nodes": [
+      "Ring",
+      "Answer",
+      "Listen",
+      "Message"
+    ],
+    "notes": "no one is on hold"
+  }
+}

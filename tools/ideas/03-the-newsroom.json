@@ -1,0 +1,31 @@
+{
+  "slug": "the-newsroom",
+  "name": "The Newsroom",
+  "pitch": "A news network staffed entirely by things that should not be reporters.",
+  "story": [
+    "Bad News began as a page and became a desk. The anchor is a crow. The weather is reported by a cat who is wrong every time. The field reporter is an opossum who plays dead on live television.",
+    "Stories are filed with a dateline and a time, in New York time, to the minute. Corrections are not issued. The weather is the weather."
+  ],
+  "problem": "Nobody was covering the things that were actually happening to us.",
+  "solution": "A newsroom with a masthead, a lead story, a weather desk and an RSS feed, all of which are real.",
+  "results": [
+    "12 stories filed and counting",
+    "1 weather forecast, wrong in a consistent direction",
+    "Corrections issued: none"
+  ],
+  "quote": {
+    "text": "We report. You decide. We also decided.",
+    "who": "The anchor desk"
+  },
+  "scene": "newsroom",
+  "exhibit": {
+    "caption": "How a story gets to the front page.",
+    "nodes": [
+      "Something happens",
+      "A reporter",
+      "The desk",
+      "Front page"
+    ],
+    "notes": "the weather skips the desk"
+  }
+}

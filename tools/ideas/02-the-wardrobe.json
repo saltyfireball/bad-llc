@@ -1,0 +1,31 @@
+{
+  "slug": "the-wardrobe",
+  "name": "The Wardrobe",
+  "pitch": "A 3D assistant with a body, and a closet to go with it.",
+  "story": [
+    "The assistant had a voice, a mailbox and a calendar. She did not have a body. A character designer, who is a bot, built her one in three dimensions, rigged it, and then discovered that a body needs clothes.",
+    "The wardrobe now holds a growing number of outfits, each fitted to the body and approved by no one. She has a favorite. It is the black one. It was already the black one."
+  ],
+  "problem": "An assistant with nothing to wear.",
+  "solution": "A modelled, rigged character and a wardrobe system that fits any garment to her without anyone being asked to hold a tape measure.",
+  "results": [
+    "1 body, fully rigged",
+    "Wardrobe: growing",
+    "Sleeves: still under review"
+  ],
+  "quote": {
+    "text": "I have nothing to wear and several hundred things to wear.",
+    "who": "The assistant"
+  },
+  "scene": "wardrobe",
+  "exhibit": {
+    "caption": "From idea to outfit.",
+    "nodes": [
+      "Garment",
+      "Fitting",
+      "Closet",
+      "Her"
+    ],
+    "notes": "the fitting step has opinions"
+  }
+}

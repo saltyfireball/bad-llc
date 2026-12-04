@@ -1212,3 +1212,8 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .staff-card h2 { font: 400 1.75rem/1 var(--bo-display); }
 .staff-card-role { margin-top: .5rem; font: .75rem/1.4 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bo-ash-lt); }
 .staff-card p:last-child { margin-top: .75rem; font: 300 1.05rem/1.5 var(--bo-serif); color: var(--bo-bone-2); }
+
+/* Bad Ideas: story and exhibit on a case study page (BAD-1458) */
+.idea-p { max-width: 44rem; margin: 0 0 1rem; font: 300 1.2rem/1.6 var(--bo-serif); }
+.idea-exhibit { max-width: 44rem; margin: 1.5rem 0 0; }
+.idea-exhibit img { display: block; width: 100%; height: auto; border: 1px solid var(--bo-line); }
