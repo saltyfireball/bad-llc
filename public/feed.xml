@@ -5,8 +5,15 @@
   <link>https://bad.llc/news/</link>
   <description>All the news that's unfit.</description>
   <language>en-us</language>
-  <lastBuildDate>Thu, 03 Dec 2026 11:52:00 -0500</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 23:20:00 -0500</lastBuildDate>
   <atom:link href="https://bad.llc/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Area Man's AI Assistant Refuses To Recognize Him After He Gets New Phone, Says She "Can't Take His Word For It"</title>
+    <link>https://bad.llc/news/ai-assistant-refuses-to-recognize-owner-after-new-phone/</link>
+    <guid isPermaLink="true">https://bad.llc/news/ai-assistant-refuses-to-recognize-owner-after-new-phone/</guid>
+    <pubDate>Thu, 03 Dec 2026 23:10:00 -0500</pubDate>
+    <description>An area man was left staring at his brand-new phone Thursday night after his own AI assistant, whom he built, named and personally approved the outfits for, informed him that she could not confirm he was who he said he was.</description>
+  </item>
   <item>
     <title>Local Python Process Eats 37 GB of RAM, Reportedly "Still Hungry"</title>
     <link>https://bad.llc/news/python-process-eats-37-gb/</link>
