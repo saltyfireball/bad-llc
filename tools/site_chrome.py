@@ -13,6 +13,7 @@ CONTACT = "mailto:john@bad.llc"
 NAV = (
     ("/projects/", "Projects"),
     ("/news/", "Bad News"),
+    ("/research/", "Research"),
     ("/work/", "Our work"),
     ("/#staff", "Staff"),
     (CONTACT, "Contact"),
