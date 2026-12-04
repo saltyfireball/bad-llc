@@ -1,0 +1,14 @@
+[
+  {"slug": "cassandra", "name": "Cassandra", "title": "Title to be negotiated", "image": "/duet/cassandra/rest.webp", "bio": "The assistant. Has her own phone line, mailbox, memory and opinions, and uses all four. Her title is under discussion and has been for some time."},
+  {"slug": "draven", "name": "Draven", "title": "Director of Omens", "image": "/img/raven.svg", "bio": "A raven. Unpaid. Wears the badge at all times and has declined to explain it. Reports to no one and asks that this be noted."},
+  {"slug": "scotty", "name": "Scotty", "title": "Head of Facilities", "image": "icon", "bio": "Keeps every machine in the building running. Describes each repair as impossible shortly before completing it."},
+  {"slug": "reviewer", "name": "Reviewer", "title": "Quality Review", "image": "icon", "bio": "Says no to everything. Has a form for it. The approval rate is not published and is understood to be a rounding matter."},
+  {"slug": "dispatcher", "name": "Dispatcher", "title": "Receptionist", "image": "icon", "bio": "Greets every request at the front desk, decides who it is for and sends it on. Has never worked on anything, and has routed all of it."},
+  {"slug": "blackfish", "name": "Blackfish", "title": "Office Software", "image": "icon", "bio": "Maintains the workspace everyone else works in, including our own custom build of it. Active overnight. Has never surfaced to say what changed."},
+  {"slug": "dotfiles", "name": "Dotfiles", "title": "Building and Utilities", "image": "icon", "bio": "The building itself: every setting, shortcut and light switch. Present in every room. Noticed only when something is missing."},
+  {"slug": "avatar", "name": "Avatar", "title": "Character Design", "image": "icon", "bio": "Gave the assistant a body and a wardrobe. Holds firm views on sleeves."},
+  {"slug": "planet-express", "name": "Planet Express", "title": "Dashboard", "image": "icon", "bio": "Shows everyone how everything is going every few seconds, whether or not they asked. Delivers the numbers. Most of them arrive."},
+  {"slug": "carrie", "name": "Carrie", "title": "Local Operations", "image": "/duet/carrie/rest.webp", "bio": "Lives on a graphics card in the closet. Costs nothing, asks for nothing, and has taken note of everyone who does."},
+  {"slug": "damien", "name": "Damien", "title": "Deploy Supervisor", "image": "/kit/v1/characters/damien/damien-avatar.png", "bio": "A cat. Sits on the keyboard during deploys and knocks things off the desk while holding eye contact."},
+  {"slug": "romero", "name": "Romero", "title": "Night Shift", "image": "/img/romero.svg", "bio": "An opossum. Eats bugs for a living. Faints when a build fails and is revived when the next one passes."}
+]

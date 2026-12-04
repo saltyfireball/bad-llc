@@ -16,5 +16,11 @@
     "path": "/decisions/",
     "tagline": "Incidents, reviewed in the standard format.",
     "live": false
+  },
+  {
+    "name": "Bad Company",
+    "path": "/company/",
+    "tagline": "Our staff. Reviewed annually.",
+    "live": false
   }
 ]

@@ -152,6 +152,11 @@ and committing the pages.
 root_cause, changes), built by `tools/decisions.py`. No machine names, hosts, ports or paths in them
 (`tests/test_decisions.py` checks).
 
+`/company/` (Bad Company, BAD-1457) is the staff page: `tools/company/staff.json` (slug, name, title,
+image, bio), built by `tools/company.py`. An image of `"icon"` is a generated icon from
+`tools/staff_art.py`, written to `public/company/art/` only when the section is live. The animals,
+Cassandra and Carrie reuse art already on the site. Cassandra's title is a placeholder until John picks one.
+
 ## Getting around (BAD-1402)
 
 Every page has the same header (the mark goes home, then Projects, Bad News, Our work, Staff and
