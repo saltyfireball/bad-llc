@@ -41,6 +41,22 @@ pages, and every duet clip, still and atlas is renamed `NAME.HASH.EXT` by `tools
 rewrites the manifests and the page to match. Keep plain names in `public/`; the stamping happens only
 at deploy.
 
+The script runs on macOS and Linux with Bash, Python 3, sed, either `shasum` or
+`sha256sum`, and (for publishing) curl, jq and Node/npm. It uses portable sed
+backup files (removed before upload) and the first available SHA-256 tool, producing
+the same staged files on either platform.
+
+An existing `CLOUDFLARE_API_TOKEN` is used directly without calling `secret`.
+Otherwise the script reads `secret get CF_PAGES_TOKEN`, adding
+`--project "$SECRETS_PROJECT"` when set. `CASSANDRA_SECRETS_PROJECT` is the fallback
+project name (Cassandra's Linux members set it to `cassandra-member`); with neither
+variable set, `secret` uses its default project. The token is never printed.
+
+Run `DEPLOY_DRY_RUN=1 ./deploy.sh main` to rebuild and stage the files, print the
+stage directory and file count, then exit before reading secrets, making API calls
+or running wrangler. The temporary stage is removed on exit, including dry runs.
+Generated pages in `public/` are still rebuilt as in a normal deploy.
+
 `deploy.sh` never attaches domains or touches DNS. bad.llc carries live Proton Mail records (MX, SPF, DKIM, DMARC): leave them alone.
 
 ## The duet
