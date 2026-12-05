@@ -716,7 +716,7 @@ html.blink #omen-lid-bottom { animation: omen-blink .3s ease-in-out; }
 }
 @media (max-width: 69.99rem) {
   /* Reserve a perch beside the button and its messages before Draven arrives. */
-  .eggs { padding-right: 5rem; min-height: 5rem; }
+  .eggs { padding-inline: 5rem; min-height: 5rem; }
   .perch {
     top: var(--bo-space-6);
     bottom: auto;
