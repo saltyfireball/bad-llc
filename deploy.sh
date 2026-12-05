@@ -15,6 +15,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 branch="${1:-preview}"
+# The upload stage is not a checkout, so capture the source commit here.
+repo_root="$PWD"
+sha="$(git -C "$repo_root" rev-parse HEAD)"
+subject="$(git -C "$repo_root" log -1 --format=%s)"
+commit_args=(--commit-hash "$sha" --commit-message "$subject")
+if [ -n "$(git -C "$repo_root" status --porcelain)" ]; then
+  commit_args+=(--commit-dirty=true)
+fi
 
 # Cloudflare gives CSS and JS a 4 hour browser cache whatever _headers says, while the page
 # itself is never cached. So a deploy publishes a copy whose pages point at each file by the
@@ -73,4 +81,4 @@ export CLOUDFLARE_ACCOUNT_ID
 
 # Wrangler discovers ./functions from its working directory, separately from assets.
 # Keep middleware outside public/ so its source is never uploaded as a static asset.
-(cd "$stage" && npx --yes wrangler@4 pages deploy ./public --project-name bad-llc --branch "$branch")
+(cd "$stage" && npx --yes wrangler@4 pages deploy ./public --project-name bad-llc --branch "$branch" "${commit_args[@]}")

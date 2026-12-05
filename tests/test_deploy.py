@@ -50,15 +50,29 @@ class DeployTest(unittest.TestCase):
         for name in ("CLOUDFLARE_API_TOKEN", "SECRETS_PROJECT", "CASSANDRA_SECRETS_PROJECT", "DEPLOY_DRY_RUN"):
             self.env.pop(name, None)
         self.env.update(PATH=str(self.bin), TEST_ROOT=str(self.root))
+        self.sha = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+        self.subject = 'BAD-1496: keep "quotes", $HOME, $(touch injected), and `touch injected` literal'
+        self.env.update(TEST_SHA=self.sha, TEST_SUBJECT=self.subject, TEST_DIRTY="")
+        self.stub("git", "assert sys.argv[1:3] == ['-C', str(root)]\n"
+                  "args = sys.argv[3:]\n"
+                  "if args == ['rev-parse', 'HEAD']:\n"
+                  "    print(os.environ['TEST_SHA'])\n"
+                  "elif args == ['log', '-1', '--format=%s']:\n"
+                  "    print(os.environ['TEST_SUBJECT'])\n"
+                  "elif args == ['status', '--porcelain']:\n"
+                  "    print(os.environ['TEST_DIRTY'])\n"
+                  "else:\n"
+                  "    raise AssertionError(args)\n")
         self.stub("secret", "import json\n(root / 'secret-args.json').write_text(json.dumps(sys.argv[1:]))\nprint('test-token')\n")
         self.stub("curl", "(root / 'curl-called').touch()\nprint('{}')\n")
         self.stub("jq", "sys.stdin.read()\nprint('test-account')\n")
-        self.stub("npx", "import shutil\n"
+        self.stub("npx", "import json, shutil\n"
+                  "(root / 'npx-args.json').write_text(json.dumps(sys.argv[1:]))\n"
                   "assert os.environ['CLOUDFLARE_API_TOKEN'] == 'test-token'\n"
                   "assert os.environ['CLOUDFLARE_ACCOUNT_ID'] == 'test-account'\n"
                   "assert sys.argv[1:5] == ['--yes', 'wrangler@4', 'pages', 'deploy']\n"
                   "assert sys.argv[5] == './public'\n"
-                  "assert sys.argv[6:] == ['--project-name', 'bad-llc', '--branch', os.environ['TEST_BRANCH']]\n"
+                  "assert sys.argv[6:10] == ['--project-name', 'bad-llc', '--branch', os.environ['TEST_BRANCH']]\n"
                   "middleware = Path('functions/_middleware.js').read_text()\n"
                   "assert '/research/withdrawn-test/' in middleware\n"
                   "assert not Path('public/functions').exists()\n"
@@ -83,8 +97,21 @@ class DeployTest(unittest.TestCase):
         self.assertIn("Dry run: staged 11 files in ", result.stdout)
         stage = result.stdout.strip().split(" files in ")[-1]
         self.assertFalse(Path(stage).exists())
-        for name in ("secret-args.json", "curl-called", "uploaded"):
+        for name in ("secret-args.json", "curl-called", "npx-args.json", "uploaded"):
             self.assertFalse((self.root / name).exists(), name)
+
+    def test_commit_metadata_reaches_wrangler_from_staged_directory(self):
+        for branch, dirty in (("main", ""), ("preview", ""),
+                              ("main", " M public/index.html"), ("preview", "?? new-file")):
+            with self.subTest(branch=branch, dirty=dirty):
+                shutil.rmtree(self.root / "uploaded", ignore_errors=True)
+                self.run_deploy(branch=branch, CLOUDFLARE_API_TOKEN="test-token", TEST_DIRTY=dirty)
+                args = json.loads((self.root / "npx-args.json").read_text())
+                expected = ["--commit-hash", self.sha, "--commit-message", self.subject]
+                if dirty:
+                    expected.append("--commit-dirty=true")
+                self.assertEqual(args[9:], expected)
+                self.assertFalse((self.root / "injected").exists())
 
     def test_environment_token_bypasses_secret(self):
         self.run_deploy(CLOUDFLARE_API_TOKEN="test-token", SECRETS_PROJECT="ignored")
