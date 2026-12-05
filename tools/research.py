@@ -4,65 +4,16 @@ The site never reads reports.slrm.dev or private state. Its pinned build wraps t
 reviewed article in the same chrome as Bad News and builds a newest-first index.
 """
 import json
-import re
 from pathlib import Path
 from datetime import date
-from html import escape, unescape
+from html import escape
 
 import site_chrome as site
 
 
 def article_html(content):
-    """Add scroll regions and numeric alignment to reviewed HTML, without changing copy."""
-    # Older reviewed copies predate mistune's footnotes markup. Keep their
-    # note IDs stable while adding list semantics and links back to each citation.
-    references = {}
-    def reference(match):
-        number = match.group(1)
-        refs = references.setdefault(number, [])
-        ref_id = f'note-ref-{number}-{len(refs) + 1}'
-        refs.append(ref_id)
-        return f'<sup class="footnote-ref" id="{ref_id}"><a href="#note-{number}">[{number}]</a></sup>'
-    content = re.sub(r'<sup><a href="#note-(\d+)">\[\d+\]</a></sup>', reference, content)
-
-    def legacy_notes(match):
-        def note(item):
-            number, text = item.groups()
-            links = ' '.join(f'<a class="footnote-backref" href="#{ref}" aria-label="Back to reference {number}">Back</a>'
-                             for ref in references.get(number, []))
-            if links and text.rstrip().endswith('</p>'):
-                before, after = text.rsplit('</p>', 1)
-                text = before + ' ' + links + '</p>' + after
-            else:
-                text += links
-            return f'<li id="note-{number}">{text}</li>'
-        notes = re.sub(r'<div id="note-(\d+)">\s*<p>\[\d+\]</p>(.*?)</div>', note, match.group(1), flags=re.S)
-        return '<section class="footnotes" aria-label="Footnotes"><ol>' + notes + '</ol></section>'
-    content = re.sub(r'<section>((?:\s*<div id="note-\d+">.*?</div>)+)\s*</section>', legacy_notes, content, flags=re.S)
-    # Redactions are styled externally; old inline styling is blocked by CSP.
-    content = re.sub(r'(<span class="redacted"[^>]*?) style="[^"]*"', r'\1', content)
-
-    def table(match):
-        markup = match.group(0)
-        rows = re.findall(r'<tr\b[^>]*>(.*?)</tr>', markup, re.S)
-        cells = [re.findall(r'<td\b[^>]*>(.*?)</td>', row, re.S) for row in rows]
-        cells = [row for row in cells if row]
-        numeric = set()
-        if cells:
-            for col in range(min(map(len, cells))):
-                values = [unescape(re.sub(r'<[^>]*>', '', row[col])).strip() for row in cells]
-                if all(re.fullmatch(r'[+-]?[\d,.]+(?:\s*[%A-Za-z]+)?', v) for v in values):
-                    numeric.add(col)
-        def row_markup(row):
-            col = -1
-            def cell(cell_match):
-                nonlocal col
-                col += 1
-                return cell_match.group(0).replace('>', ' data-numeric="true">', 1) if col in numeric else cell_match.group(0)
-            return re.sub(r'<t[dh]\b[^>]*>', cell, row.group(0))
-        markup = re.sub(r'<tr\b[^>]*>.*?</tr>', row_markup, markup, flags=re.S)
-        return '<div class="research-table" role="region" aria-label="Research results table" tabindex="0">' + markup + '</div>'
-    return re.sub(r'<table\b[^>]*>.*?</table>', table, content, flags=re.S)
+    """Keep the reviewed HTML verbatim for the publisher composition check."""
+    return content
 
 
 def build(root):
