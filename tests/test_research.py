@@ -20,6 +20,45 @@ class Research(unittest.TestCase):
         self.assertIn('href="/research/"', site_chrome.foot_nav())
         self.assertNotIn('reports.slrm.dev', index)
 
+    def test_research_uses_external_styles_under_production_csp(self):
+        page = research.build(ROOT)[ROOT / 'public/research/index.html']
+        self.assertIn('class="research-page"', page)
+        self.assertIn('href="/style.css"', page)
+        self.assertNotIn('<style>', page)
+        self.assertIn("style-src 'self'", (ROOT / 'public/_headers').read_text())
+
+    def test_table_scroll_region_numeric_columns_and_footnotes(self):
+        content = (
+            '<h2>3. Results</h2><table><thead><tr><th>Minutes</th>'
+            '<th>Temperature (C)</th><th>Intent</th></tr></thead><tbody>'
+            '<tr><td>0</td><td>88</td><td>Letting it cool</td></tr>'
+            '<tr><td>120</td><td>22</td><td>Oh no</td></tr></tbody></table>'
+            '<p>Late.<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup></p>'
+            '<section class="footnotes"><ol><li id="fn-1"><p>Consumed anyway.'
+            '<a href="#fnref-1" class="footnote">Back</a></p></li></ol></section>'
+            '<p><a href="paper.pdf" download>Download PDF</a></p>'
+        )
+        rendered = research.article_html(content)
+        self.assertIn('class="research-table" role="region"', rendered)
+        self.assertIn('tabindex="0"><table>', rendered)
+        self.assertIn('<th data-numeric="true">Minutes</th>', rendered)
+        self.assertIn('<td data-numeric="true">22</td>', rendered)
+        self.assertIn('<td>Oh no</td>', rendered)
+        self.assertEqual(rendered.count('data-numeric='), 6)
+        self.assertIn(content[content.index('<p>Late.'):], rendered)
+
+    def test_legacy_reviewed_footnotes_gain_list_and_backlinks(self):
+        content = ('<p>Late<sup><a href="#note-1">[1]</a></sup> again'
+                   '<sup><a href="#note-1">[1]</a></sup></p>'
+                   '<section><div id="note-1"><p>[1]</p><p>Consumed anyway.</p></div></section>')
+        rendered = research.article_html(content)
+        self.assertIn('<section class="footnotes" aria-label="Footnotes"><ol><li id="note-1">', rendered)
+        self.assertIn('<p>Consumed anyway. <a class="footnote-backref"', rendered)
+        for i in (1, 2):
+            self.assertIn(f'id="note-ref-1-{i}"', rendered)
+            self.assertIn(f'href="#note-ref-1-{i}"', rendered)
+        self.assertNotIn('<p>[1]</p>', rendered)
+
     def test_newest_first_metadata_paper_and_pdf_required(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
