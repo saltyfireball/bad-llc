@@ -1284,17 +1284,25 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
   text-decoration: none;
 }
 .research-page a[download]:hover { background: var(--bo-ink-2); border-color: var(--bo-bone); }
-.research-table { max-width: 100%; overflow-x: auto; margin: 1.5rem 0; }
-.research-table table { width: 100%; border-collapse: collapse; font-size: var(--bo-text-small); }
-.research-table th, .research-table td {
+.research-page table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: var(--bo-text-small);
+}
+.research-page th, .research-page td {
+  min-width: 8rem;
   padding: .85rem 1rem;
   border-bottom: 1px solid var(--bo-line);
   text-align: left;
   vertical-align: top;
 }
-.research-table th { border-top: 2px solid var(--bo-red); color: var(--bo-bone); background: var(--bo-ink-2); }
-.research-table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.research-table td:not([data-numeric]) { min-width: 12rem; }
+.research-page th { border-top: 2px solid var(--bo-red); color: var(--bo-bone); background: var(--bo-ink-2); }
+.research-page td { font-variant-numeric: tabular-nums; }
+.research-page td:last-child { min-width: 12rem; }
 .research-page .footnotes {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
@@ -1303,6 +1311,7 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
   font-size: var(--bo-text-small);
 }
 .research-page .footnotes li { padding-left: .5rem; scroll-margin-top: 2rem; }
+.research-page .footnotes ol { list-style: decimal; }
 .research-page sup { font: .75em/1 var(--bo-mono); scroll-margin-top: 2rem; }
 .research-page .footnote, .research-page .footnote-ref, .research-page .footnote-backref { color: var(--bo-bone); }
 .research-page pre { overflow-x: auto; padding: 1rem; background: var(--bo-ink-2); }
@@ -1316,5 +1325,5 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 @media print {
   .research-site .topbar, .research-site .bo-foot { display: none; }
   .research-page { width: 100%; max-width: none; }
-  .research-table { overflow: visible; }
+  .research-page table { display: table; overflow: visible; }
 }

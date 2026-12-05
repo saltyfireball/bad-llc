@@ -27,7 +27,7 @@ class Research(unittest.TestCase):
         self.assertNotIn('<style>', page)
         self.assertIn("style-src 'self'", (ROOT / 'public/_headers').read_text())
 
-    def test_table_scroll_region_numeric_columns_and_footnotes(self):
+    def test_reviewed_table_and_mistune_footnotes_are_unchanged(self):
         content = (
             '<h2>3. Results</h2><table><thead><tr><th>Minutes</th>'
             '<th>Temperature (C)</th><th>Intent</th></tr></thead><tbody>'
@@ -39,25 +39,43 @@ class Research(unittest.TestCase):
             '<p><a href="paper.pdf" download>Download PDF</a></p>'
         )
         rendered = research.article_html(content)
-        self.assertIn('class="research-table" role="region"', rendered)
-        self.assertIn('tabindex="0"><table>', rendered)
-        self.assertIn('<th data-numeric="true">Minutes</th>', rendered)
-        self.assertIn('<td data-numeric="true">22</td>', rendered)
-        self.assertIn('<td>Oh no</td>', rendered)
-        self.assertEqual(rendered.count('data-numeric='), 6)
-        self.assertIn(content[content.index('<p>Late.'):], rendered)
+        self.assertEqual(content, rendered)
 
-    def test_legacy_reviewed_footnotes_gain_list_and_backlinks(self):
+    def test_legacy_reviewed_footnotes_are_unchanged(self):
         content = ('<p>Late<sup><a href="#note-1">[1]</a></sup> again'
                    '<sup><a href="#note-1">[1]</a></sup></p>'
                    '<section><div id="note-1"><p>[1]</p><p>Consumed anyway.</p></div></section>')
         rendered = research.article_html(content)
-        self.assertIn('<section class="footnotes" aria-label="Footnotes"><ol><li id="note-1">', rendered)
-        self.assertIn('<p>Consumed anyway. <a class="footnote-backref"', rendered)
-        for i in (1, 2):
-            self.assertIn(f'id="note-ref-1-{i}"', rendered)
-            self.assertIn(f'href="#note-ref-1-{i}"', rendered)
-        self.assertNotIn('<p>[1]</p>', rendered)
+        self.assertEqual(content, rendered)
+
+    def test_built_article_preserves_reviewed_html_verbatim(self):
+        content = (
+            '<article class="research"><h1>Reviewed paper</h1>\n'
+            '<table><thead><tr><th>Minutes</th><th>Temperature</th></tr></thead>\n'
+            '<tbody><tr><td>120</td><td>22</td></tr></tbody></table>\n'
+            '<p>Late.<sup class="footnote-ref" id="fnref-1"><a href="#fn-1">1</a></sup></p>\n'
+            '<section class="footnotes"><ol><li id="fn-1"><p>Consumed anyway.'
+            '<a href="#fnref-1" class="footnote">Back</a></p></li></ol></section>\n'
+            '<span class="redacted" style="width:2.4em"></span></article>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'tools/research').mkdir(parents=True)
+            folder = root / 'public/research/reviewed-paper'
+            folder.mkdir(parents=True)
+            (folder / 'paper.pdf').write_bytes(b'%PDF-synthetic')
+            paper = dict(slug='reviewed-paper', headline='Reviewed paper', published='2026-12-05',
+                         abstract='Abstract', tags=['study'], content_html=content)
+            (root / 'tools/research/reviewed-paper.json').write_text(json.dumps(paper))
+            built = research.build(root)[folder / 'index.html']
+            self.assertIn(content.encode('utf-8'), built.encode('utf-8'))
+            self.assertEqual(built.split(content), [
+                site_chrome.head('Reviewed paper | Bad Research', 'Abstract',
+                                 '/research/reviewed-paper/', '/img/eye.svg', scripts=(),
+                                 current='/research/', body_class='research-site') +
+                '<main id="main" class="research-page">',
+                '</main>' + site_chrome.foot('Bad Research. Published by Bad Omen.'),
+            ])
 
     def test_newest_first_metadata_paper_and_pdf_required(self):
         with tempfile.TemporaryDirectory() as tmp:
