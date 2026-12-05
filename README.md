@@ -57,6 +57,22 @@ stage directory and file count, then exit before reading secrets, making API cal
 or running wrangler. The temporary stage is removed on exit, including dry runs.
 Generated pages in `public/` are still rebuilt as in a normal deploy.
 
+To withdraw a research paper or news story, remove its data and public files and add
+its path prefix to `tools/withdrawn.json`, for example `"/research/example-paper/"`.
+The list starts empty. Entries must be ASCII, start with `/research/` or `/news/`,
+end with `/`, and contain no `..`, whitespace, query, fragment or encoded path characters.
+Deleting files alone is insufficient: Pages can retain earlier static assets at the edge.
+`tools/withdrawn.py` validates the list and generates `functions/_middleware.js` in the
+temporary deploy stage. The middleware returns a script-free 410 Gone page saying
+"This item was withdrawn." with `Cache-Control: no-store` for the prefix with or without
+its trailing slash and everything beneath it, including PDFs and art. Other requests
+pass through unchanged. To republish, remove the prefix from the list and restore the files.
+
+For both preview and main, `deploy.sh` stages assets under `public/` beside `functions/`,
+then runs `wrangler pages deploy ./public` from that stage so Wrangler discovers the
+middleware. The functions source is outside the static upload directory. Changes to the
+list take effect when deployed; the token lookup is unchanged.
+
 `deploy.sh` never attaches domains or touches DNS. bad.llc carries live Proton Mail records (MX, SPF, DKIM, DMARC): leave them alone.
 
 ## The duet
