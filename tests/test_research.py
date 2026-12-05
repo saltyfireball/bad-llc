@@ -72,7 +72,7 @@ class Research(unittest.TestCase):
             self.assertEqual(built.split(content), [
                 site_chrome.head('Reviewed paper | Bad Research', 'Abstract',
                                  '/research/reviewed-paper/', '/img/eye.svg', scripts=(),
-                                 current='/research/', body_class='research-site') +
+                                 current='/research/', body_class='research-site', division='research') +
                 '<main id="main" class="research-page">',
                 '</main>' + site_chrome.foot('Bad Research. Published by Bad Omen.'),
             ])

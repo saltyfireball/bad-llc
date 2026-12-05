@@ -24,7 +24,7 @@ def build(root):
     papers.sort(key=lambda p: (p['published'], p['slug']), reverse=True)
     out = {}
     def page(title, description, path, body):
-        head = site.head(title, description, path, '/img/eye.svg', scripts=(), current='/research/', body_class='research-site')
+        head = site.head(title, description, path, '/img/eye.svg', scripts=(), current='/research/', body_class='research-site', division='research')
         return head + '<main id="main" class="research-page">' + body + '</main>' + site.foot('Bad Research. Published by Bad Omen.')
     for p in papers:
         folder = public / 'research' / p['slug']

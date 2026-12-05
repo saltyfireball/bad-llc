@@ -5,6 +5,7 @@ header, footer and teasers it writes into the hand-made home page). Stdlib only,
 """
 import json
 import re
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 
@@ -18,6 +19,18 @@ HUB_LABEL = "Bad ___"
 # footer. An entry is name, path, tagline and live; an entry that is not live is left out everywhere.
 REGISTRY = tuple(json.loads((Path(__file__).resolve().parent / "bad_sections.json").read_text(encoding="utf-8")))
 SECTIONS = tuple(s for s in REGISTRY if s["live"])
+
+
+@lru_cache(maxsize=1)
+def brand_tokens():
+    return json.loads((Path(__file__).resolve().parent.parent / "public" / "brand" / "tokens.json").read_text(encoding="utf-8"))
+
+
+def brand_color(division, name):
+    """A color from public/brand/tokens.json (BAD-1500): the division's own, else the parent's."""
+    tokens = brand_tokens()
+    own = tokens["divisions"][division]["color"] if division else {}
+    return (own.get(name) or tokens["parent"]["color"][name])["value"]
 
 
 def is_live(path):
@@ -76,18 +89,24 @@ def foot_nav():
     return f"""<nav class="bo-foot-nav foot-site" aria-label="Footer"><ul>{items}</ul></nav>"""
 
 
-def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",), current="", robots=""):
+def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",), current="", robots="",
+         styles=(), division=None):
+    """division= puts data-division on <html>, so tokens.css switches every --bo-* to that division's
+    tokens (BAD-1500); styles= adds stylesheets after style.css."""
+    css = "".join(f'<link rel="stylesheet" href="{s}">\n' for s in styles)
+    attr = f' data-division="{e(division)}"' if division else ""
+    theme = brand_color(division, "ink")
     js = "".join(f'<script src="{s}" defer></script>\n' for s in ("/nav.js", *scripts))
     meta_robots = f'<meta name="robots" content="{robots}">\n' if robots else ""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en"{attr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 {meta_robots}<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="{theme}">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -95,9 +114,10 @@ def head(title, desc, path, image, body_class="work-page", scripts=("/work.js",)
 <link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/kit/v1/tokens.css">
+<link rel="stylesheet" href="/brand/tokens.css">
 <link rel="stylesheet" href="/kit/v1/footer.css">
 <link rel="stylesheet" href="/style.css">
-{js}<meta property="og:type" content="website">
+{css}{js}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Bad Omen">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">

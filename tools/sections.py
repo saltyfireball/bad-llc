@@ -38,6 +38,7 @@ import decisions
 import ideas
 import posts
 import research
+import brand
 import bad_hub
 import site_chrome as site
 from site_chrome import e
@@ -460,6 +461,7 @@ def build(drafts=False):
     news_page, items = load("news")
     page, projects = load("projects")
     out.update(research.build(ROOT))
+    out.update(brand.build(ROOT))
     out.update(bad_hub.build(PUBLIC))
     out.update(decisions.build(ROOT, drafts))
     out.update(company.build(ROOT, drafts))
