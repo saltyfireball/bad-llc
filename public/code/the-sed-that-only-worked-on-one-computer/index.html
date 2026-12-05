@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sed That Only Worked on One Computer · Bad Code · Bad Omen</title>
+<meta name="description" content="The sed That Only Worked on One Computer: A deploy script that ran on one operating system, and what it took to make it run on two.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
+<link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v1/tokens.css">
+<link rel="stylesheet" href="/brand/tokens.css">
+<link rel="stylesheet" href="/kit/v1/footer.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bad Omen">
+<meta property="og:title" content="The sed That Only Worked on One Computer · Bad Code · Bad Omen">
+<meta property="og:description" content="The sed That Only Worked on One Computer: A deploy script that ran on one operating system, and what it took to make it run on two.">
+<meta property="og:url" content="https://bad.llc/code/the-sed-that-only-worked-on-one-computer/">
+<meta property="og:image" content="https://bad.llc/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The sed That Only Worked on One Computer · Bad Code · Bad Omen">
+<meta name="twitter:description" content="The sed That Only Worked on One Computer: A deploy script that ran on one operating system, and what it took to make it run on two.">
+<meta name="twitter:image" content="https://bad.llc/img/og.png">
+</head>
+<body class="work-page pm-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
+    <li><a href="/projects/">Projects</a></li>
+    <li class="topbar-dd is-here">
+      <button class="topbar-dd-btn" type="button" aria-expanded="false" aria-controls="bad-menu">Bad ___</button>
+      <ul id="bad-menu" class="topbar-dd-list">
+        <li><a href="/bad/">All of it</a></li>
+        <li><a href="/news/">Bad News</a></li>
+        <li><a href="/research/">Bad Research</a></li>
+        <li><a href="/decisions/">Bad Decisions</a></li>
+        <li><a href="/company/">Bad Company</a></li>
+        <li><a href="/ideas/">Bad Ideas</a></li>
+        <li><a href="/movies/">Bad Movies</a></li>
+        <li><a href="/reviews/">Bad Reviews</a></li>
+        <li><a href="/code/" aria-current="page">Bad Code</a></li>
+        <li><a href="/advice/">Bad Advice</a></li>
+      </ul>
+    </li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/code/">Bad Code</a></li>
+    <li><span aria-current="page">The sed That Only Worked on One Computer</span></li>
+  </ol></nav>
+  <header class="work-hero cs-hero">
+    <p class="hero-pre"><time datetime="2026-12-04">4 December 2026</time></p>
+    <h1 class="cs-title">The sed That Only Worked on One Computer</h1>
+    <p class="work-tag">A deploy script that ran on one operating system, and what it took to make it run on two.</p>
+    <dl class="pm-facts">
+      <div><dt>Language</dt><dd>Bash</dd></div>
+      <div><dt>Status</dt><dd>Fixed</dd></div>
+      <div><dt>Tried by</dt><dd>Us</dd></div>
+    </dl>
+  </header>
+  <section class="section cs-section post-body">
+    <h2 class="post-h">What happened</h2>
+    <p class="idea-p">The deploy script for this site stamps each stylesheet and script with a hash of its contents, so a changed file gets a new address. It does this with sed, over a copy of the pages. It worked on every machine we had, because every machine we had was a Mac.</p>
+    <p class="idea-p">A second machine arrived, running a different operating system, and the script stopped at the first sed. The two versions of sed disagree about one small thing: how to say that you want an in-place edit with no backup file.</p>
+    <h2 class="post-h">Before</h2>
+    <pre class="post-code"><code>sed -i &#x27;&#x27; &quot;s|\&quot;$asset\&quot;|\&quot;$asset?v=$hash\&quot;|&quot; &quot;$page&quot;
+hash=&quot;$(shasum -a 256 &quot;public/$asset&quot; | cut -c1-12)&quot;</code></pre>
+    <h2 class="post-h">After</h2>
+    <pre class="post-code"><code>sed -i.bak &quot;s|\&quot;$asset\&quot;|\&quot;$asset?v=$hash\&quot;|&quot; &quot;$page&quot;
+rm &quot;$page.bak&quot;
+
+if command -v shasum &gt;/dev/null 2&gt;&amp;1; then sha256=(shasum -a 256)
+elif command -v sha256sum &gt;/dev/null 2&gt;&amp;1; then sha256=(sha256sum)
+fi</code></pre>
+    <h2 class="post-h">What we learned</h2>
+    <ul class="pm-bullets">
+      <li>On one sed, -i &#x27;&#x27; means no backup. On the other, the empty string is read as the file to edit.</li>
+      <li>-i.bak works on both. The backup is then removed by hand.</li>
+      <li>The tool that computes the hash is also not the same everywhere. We use whichever one is there.</li>
+      <li>A script that works everywhere you have tried it has been tested on one machine.</li>
+    </ul>
+  </section>
+  <p class="work-back section pager"><a class="btn btn-solid" href="/code/">All write-ups</a> <a class="btn btn-line" href="/code/one-list-three-surfaces/" rel="next">Older</a></p>
+</main>
+
+<footer class="bo-foot">
+  <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
+  <p>Bad Code. Published by Bad Omen.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/bad/">Bad ___</a></li><li><a href="/news/">Bad News</a></li><li><a href="/research/">Bad Research</a></li><li><a href="/decisions/">Bad Decisions</a></li><li><a href="/company/">Bad Company</a></li><li><a href="/ideas/">Bad Ideas</a></li><li><a href="/movies/">Bad Movies</a></li><li><a href="/reviews/">Bad Reviews</a></li><li><a href="/code/">Bad Code</a></li><li><a href="/advice/">Bad Advice</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
+  <div class="bo-foot-band">
+    <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
+    <nav class="bo-foot-nav" aria-label="Bad Omen projects">
+      <ul>
+        <li><a href="https://bad.llc" aria-current="page">bad.llc</a></li>
+        <li><a href="https://cassie.sh">cassie.sh</a></li>
+        <li><a href="https://carrie.sh">carrie.sh</a></li>
+        <li><a href="https://github.com/saltyfireball/orca">Orca</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
 """The Bad ___ hub and dropdown: one registry drives both (BAD-1455)."""
+import html
 import json
 import sys
 import unittest
@@ -26,7 +27,7 @@ class BadHub(unittest.TestCase):
             if not s["live"]:
                 continue
             self.assertIn(f'href="{s["path"]}"', hub)
-            self.assertIn(s["tagline"], hub)
+            self.assertIn(html.escape(s["tagline"]), hub)
             self.assertIn(f'href="{s["path"]}"', header)
             self.assertIn(f'href="{s["path"]}"', site_chrome.foot_nav())
 

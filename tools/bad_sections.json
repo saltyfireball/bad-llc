@@ -15,42 +15,42 @@
     "name": "Bad Decisions",
     "path": "/decisions/",
     "tagline": "Incidents, reviewed in the standard format.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Company",
     "path": "/company/",
     "tagline": "Our staff. Reviewed annually.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Ideas",
     "path": "/ideas/",
     "tagline": "Everything we have had in mind.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Movies",
     "path": "/movies/",
     "tagline": "Trailers for films that are not in production.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Reviews",
     "path": "/reviews/",
     "tagline": "Verdicts, delivered at length.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Code",
     "path": "/code/",
     "tagline": "We tried it so you don't have to.",
-    "live": false
+    "live": true
   },
   {
     "name": "Bad Advice",
     "path": "/advice/",
     "tagline": "Your questions, answered by the desk.",
-    "live": false
+    "live": true
   }
 ]

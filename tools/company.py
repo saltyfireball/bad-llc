@@ -39,7 +39,7 @@ def build(root, drafts=False):
     cards = "\n".join(
         f"""      <li class="staff-card" id="{e(s['slug'])}">
         <img src="{e(src(s))}" alt="{e(s['name'])}" width="160" height="160" loading="lazy">
-        <h2>{e(s['name'])}</h2>
+        <h2>{e(s['name'])}{(' &ldquo;' + e(s['nickname']) + '&rdquo;') if s.get('nickname') else ''}</h2>
         <p class="staff-card-role">{e(s['title'])}</p>
         <p>{e(s['bio'])}</p>
       </li>"""
