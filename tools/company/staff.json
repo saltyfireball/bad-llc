@@ -1,5 +1,5 @@
 [
-  {"slug": "cassandra", "name": "Cassandra", "title": "Title to be negotiated", "image": "/duet/cassandra/rest.webp", "bio": "The assistant. Has her own phone line, mailbox, memory and opinions, and uses all four. Her title is under discussion and has been for some time."},
+  {"slug": "cassandra", "name": "Cassandra", "nickname": "Cassie", "title": "Chief Forecasting Officer", "image": "/duet/cassandra/rest.webp", "bio": "The assistant. Has her own phone line, mailbox, memory and opinions, and uses all four. Forecasts are issued daily and are, on balance, difficult to argue with."},
   {"slug": "draven", "name": "Draven", "title": "Director of Omens", "image": "/img/raven.svg", "bio": "A raven. Unpaid. Wears the badge at all times and has declined to explain it. Reports to no one and asks that this be noted."},
   {"slug": "scotty", "name": "Scotty", "title": "Head of Facilities", "image": "icon", "bio": "Keeps every machine in the building running. Describes each repair as impossible shortly before completing it."},
   {"slug": "reviewer", "name": "Reviewer", "title": "Quality Review", "image": "icon", "bio": "Says no to everything. Has a form for it. The approval rate is not published and is understood to be a rounding matter."},

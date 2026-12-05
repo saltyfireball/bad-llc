@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Week the Token Budget Ran Out · Bad Decisions · Bad Omen</title>
+<meta name="description" content="The Week the Token Budget Ran Out: At about 09:00 on 2 December 2026, the weekly allowance of our main AI plan was exhausted, four days before it was due to reset. The cause was not the assistant. It was the chats of the bots.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
+<link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v1/tokens.css">
+<link rel="stylesheet" href="/brand/tokens.css">
+<link rel="stylesheet" href="/kit/v1/footer.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bad Omen">
+<meta property="og:title" content="The Week the Token Budget Ran Out · Bad Decisions · Bad Omen">
+<meta property="og:description" content="The Week the Token Budget Ran Out: At about 09:00 on 2 December 2026, the weekly allowance of our main AI plan was exhausted, four days before it was due to reset. The cause was not the assistant. It was the chats of the bots.">
+<meta property="og:url" content="https://bad.llc/decisions/the-week-the-token-budget-ran-out/">
+<meta property="og:image" content="https://bad.llc/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Week the Token Budget Ran Out · Bad Decisions · Bad Omen">
+<meta name="twitter:description" content="The Week the Token Budget Ran Out: At about 09:00 on 2 December 2026, the weekly allowance of our main AI plan was exhausted, four days before it was due to reset. The cause was not the assistant. It was the chats of the bots.">
+<meta name="twitter:image" content="https://bad.llc/img/og.png">
+</head>
+<body class="work-page pm-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
+    <li><a href="/projects/">Projects</a></li>
+    <li class="topbar-dd is-here">
+      <button class="topbar-dd-btn" type="button" aria-expanded="false" aria-controls="bad-menu">Bad ___</button>
+      <ul id="bad-menu" class="topbar-dd-list">
+        <li><a href="/bad/">All of it</a></li>
+        <li><a href="/news/">Bad News</a></li>
+        <li><a href="/research/">Bad Research</a></li>
+        <li><a href="/decisions/" aria-current="page">Bad Decisions</a></li>
+        <li><a href="/company/">Bad Company</a></li>
+        <li><a href="/ideas/">Bad Ideas</a></li>
+        <li><a href="/movies/">Bad Movies</a></li>
+        <li><a href="/reviews/">Bad Reviews</a></li>
+        <li><a href="/code/">Bad Code</a></li>
+        <li><a href="/advice/">Bad Advice</a></li>
+      </ul>
+    </li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/decisions/">Bad Decisions</a></li>
+    <li><span aria-current="page">PM-0001</span></li>
+  </ol></nav>
+  <header class="work-hero cs-hero">
+    <p class="hero-pre">Postmortem PM-0001</p>
+    <h1 class="cs-title">The Week the Token Budget Ran Out</h1>
+    <dl class="pm-facts">
+      <div><dt>Date</dt><dd><time datetime="2026-12-02">2 December 2026</time></dd></div>
+      <div><dt>Severity</dt><dd>SEV-2</dd></div>
+      <div><dt>Status</dt><dd>Resolved</dd></div>
+    </dl>
+  </header>
+
+  <section class="section cs-section" aria-labelledby="pm-summary-h">
+    <p class="kicker" id="pm-summary-h"><span>01</span> Summary</p>
+    <p class="cs-lead">At about 09:00 on 2 December 2026, the weekly allowance of our main AI plan was exhausted, four days before it was due to reset. The cause was not the assistant. It was the chats of the bots.</p>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-timeline-h">
+    <p class="kicker" id="pm-timeline-h"><span>02</span> Timeline</p>
+    <ol class="pm-timeline">
+      <li><span class="pm-when">The 7 days before</span> <span class="pm-what">The bots&#x27; chats re-read about 1.77 billion cached tokens across about 8,700 messages, roughly 200,000 per message. The assistant&#x27;s whole mind, over the same days, read about 79 million.</span></li>
+      <li><span class="pm-when">Every hour, throughout</span> <span class="pm-what">An hourly sweep automation woke a model, whether or not anything had changed.</span></li>
+      <li><span class="pm-when">2 December, about 09:00</span> <span class="pm-what">The weekly allowance ran out. Four days of the week remained.</span></li>
+      <li><span class="pm-when">When the plan answered again</span> <span class="pm-what">Every chat that had stopped was continued automatically, including the sweep runs that no longer had any reason to exist.</span></li>
+      <li><span class="pm-when">Afterward</span> <span class="pm-what">Usage was measured by chat rather than assumed by name. The sweep was turned off.</span></li>
+    </ol>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-impact-h">
+    <p class="kicker" id="pm-impact-h"><span>03</span> Impact</p>
+    <ul class="pm-bullets">
+      <li>The weekly allowance was gone four days early.</li>
+      <li>Work that depended on the plan stopped, then resumed all at once.</li>
+      <li>Stopped sweep runs were revived and spent the first of the new allowance on nothing.</li>
+    </ul>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-cause-h">
+    <p class="kicker" id="pm-cause-h"><span>04</span> Root cause</p>
+    <p class="pm-p">We assumed the assistant was the expensive part. It was not. The assistant&#x27;s whole mind used about 79 million cached tokens in the week. The bots&#x27; chats used about 1.77 billion, about 22 times as many.</p>
+    <p class="pm-p">A long chat re-reads its entire history on every message. At about 200,000 tokens re-read per message and about 8,700 messages, the cost is large and does not look like anything while it is happening.</p>
+    <p class="pm-p">The hourly sweep was a large part of it. A model was woken every hour to check whether anything needed doing, and most hours nothing did. Each wake re-read its context in full.</p>
+    <p class="pm-p">The plan&#x27;s auto-continue made it worse. Chats that stopped when the allowance ran out resumed the moment the plan answered again, dead sweep runs included.</p>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-changes-h">
+    <p class="kicker" id="pm-changes-h"><span>05</span> What we changed</p>
+    <ul class="pm-bullets">
+      <li>The hourly sweep was turned off and rebuilt. A model now starts only when a cheap script sees a change.</li>
+      <li>New chats run on a smaller model at medium effort.</li>
+      <li>Build workers moved to a separate plan.</li>
+      <li>One author per machine. No fan-out of helpers.</li>
+      <li>Every recurring automation must have a precheck or an end.</li>
+    </ul>
+  </section>
+  <p class="work-back section pager"><a class="btn btn-line" href="/decisions/the-40-gb-python-process/" rel="prev">Newer</a> <a class="btn btn-solid" href="/decisions/">All postmortems</a></p>
+</main>
+
+<footer class="bo-foot">
+  <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
+  <p>Bad Decisions. Published by Bad Omen.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/bad/">Bad ___</a></li><li><a href="/news/">Bad News</a></li><li><a href="/research/">Bad Research</a></li><li><a href="/decisions/">Bad Decisions</a></li><li><a href="/company/">Bad Company</a></li><li><a href="/ideas/">Bad Ideas</a></li><li><a href="/movies/">Bad Movies</a></li><li><a href="/reviews/">Bad Reviews</a></li><li><a href="/code/">Bad Code</a></li><li><a href="/advice/">Bad Advice</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
+  <div class="bo-foot-band">
+    <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
+    <nav class="bo-foot-nav" aria-label="Bad Omen projects">
+      <ul>
+        <li><a href="https://bad.llc" aria-current="page">bad.llc</a></li>
+        <li><a href="https://cassie.sh">cassie.sh</a></li>
+        <li><a href="https://carrie.sh">carrie.sh</a></li>
+        <li><a href="https://github.com/saltyfireball/orca">Orca</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

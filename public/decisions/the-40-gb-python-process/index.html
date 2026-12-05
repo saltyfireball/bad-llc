@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 40 GB Python Process That Ate a Workstation · Bad Decisions · Bad Omen</title>
+<meta name="description" content="The 40 GB Python Process That Ate a Workstation: At 09:27 on 2 December 2026, a workstation with 36 GB of RAM ran out of memory. The largest process was a local code-search server written in Python, at 37.5 GB resident after about four days of uptime. It had a memory leak.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Bad News" href="/feed.xml">
+<link rel="preload" href="/kit/v1/fonts/pirata-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kit/v1/fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/v1/tokens.css">
+<link rel="stylesheet" href="/brand/tokens.css">
+<link rel="stylesheet" href="/kit/v1/footer.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/nav.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bad Omen">
+<meta property="og:title" content="The 40 GB Python Process That Ate a Workstation · Bad Decisions · Bad Omen">
+<meta property="og:description" content="The 40 GB Python Process That Ate a Workstation: At 09:27 on 2 December 2026, a workstation with 36 GB of RAM ran out of memory. The largest process was a local code-search server written in Python, at 37.5 GB resident after about four days of uptime. It had a memory leak.">
+<meta property="og:url" content="https://bad.llc/decisions/the-40-gb-python-process/">
+<meta property="og:image" content="https://bad.llc/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The 40 GB Python Process That Ate a Workstation · Bad Decisions · Bad Omen">
+<meta name="twitter:description" content="The 40 GB Python Process That Ate a Workstation: At 09:27 on 2 December 2026, a workstation with 36 GB of RAM ran out of memory. The largest process was a local code-search server written in Python, at 37.5 GB resident after about four days of uptime. It had a memory leak.">
+<meta name="twitter:image" content="https://bad.llc/img/og.png">
+</head>
+<body class="work-page pm-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="topbar-mark" href="/"><img src="/img/eye.svg" alt="" width="32" height="32"><span>Bad Omen</span></a>
+  <button class="topbar-menu" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="topbar-menu-icon" aria-hidden="true"></span>Menu</button>
+  <nav id="site-nav" class="topbar-nav" aria-label="Site"><ul>
+    <li><a href="/projects/">Projects</a></li>
+    <li class="topbar-dd is-here">
+      <button class="topbar-dd-btn" type="button" aria-expanded="false" aria-controls="bad-menu">Bad ___</button>
+      <ul id="bad-menu" class="topbar-dd-list">
+        <li><a href="/bad/">All of it</a></li>
+        <li><a href="/news/">Bad News</a></li>
+        <li><a href="/research/">Bad Research</a></li>
+        <li><a href="/decisions/" aria-current="page">Bad Decisions</a></li>
+        <li><a href="/company/">Bad Company</a></li>
+        <li><a href="/ideas/">Bad Ideas</a></li>
+        <li><a href="/movies/">Bad Movies</a></li>
+        <li><a href="/reviews/">Bad Reviews</a></li>
+        <li><a href="/code/">Bad Code</a></li>
+        <li><a href="/advice/">Bad Advice</a></li>
+      </ul>
+    </li>
+    <li><a href="/work/">Our work</a></li>
+    <li><a href="/#staff">Staff</a></li>
+    <li><a href="mailto:john@bad.llc">Contact</a></li>
+  </ul></nav>
+</header>
+
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/decisions/">Bad Decisions</a></li>
+    <li><span aria-current="page">PM-0002</span></li>
+  </ol></nav>
+  <header class="work-hero cs-hero">
+    <p class="hero-pre">Postmortem PM-0002</p>
+    <h1 class="cs-title">The 40 GB Python Process That Ate a Workstation</h1>
+    <dl class="pm-facts">
+      <div><dt>Date</dt><dd><time datetime="2026-12-02">2 December 2026</time></dd></div>
+      <div><dt>Severity</dt><dd>SEV-3</dd></div>
+      <div><dt>Status</dt><dd>Resolved</dd></div>
+    </dl>
+  </header>
+
+  <section class="section cs-section" aria-labelledby="pm-summary-h">
+    <p class="kicker" id="pm-summary-h"><span>01</span> Summary</p>
+    <p class="cs-lead">At 09:27 on 2 December 2026, a workstation with 36 GB of RAM ran out of memory. The largest process was a local code-search server written in Python, at 37.5 GB resident after about four days of uptime. It had a memory leak.</p>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-timeline-h">
+    <p class="kicker" id="pm-timeline-h"><span>02</span> Timeline</p>
+    <ol class="pm-timeline">
+      <li><span class="pm-when">About 4 days before</span> <span class="pm-what">The code-search server started under the process manager and began serving requests.</span></li>
+      <li><span class="pm-when">Throughout</span> <span class="pm-what">The dashboard polled the server every few seconds. Each poll read the whole index to use a few columns of it.</span></li>
+      <li><span class="pm-when">2 December, 09:27</span> <span class="pm-what">The workstation hit an out-of-memory kill. The search server was the largest process at 37.5 GB resident, after about 84,000 requests. Swap was 20.5 GB used of 21.5 GB.</span></li>
+      <li><span class="pm-when">09:28</span> <span class="pm-what">The process manager restarted the server.</span></li>
+      <li><span class="pm-when">Later that day</span> <span class="pm-what">Stopgap: the process manager now restarts the server whenever it passes 4 GB.</span></li>
+      <li><span class="pm-when">Later that day</span> <span class="pm-what">The leak was found and fixed.</span></li>
+    </ol>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-impact-h">
+    <p class="kicker" id="pm-impact-h"><span>03</span> Impact</p>
+    <ul class="pm-bullets">
+      <li>The workstation exhausted its memory and nearly all of its swap.</li>
+      <li>Search was unavailable until the restart at 09:28.</li>
+      <li>One process was permanently placed on a 4 GB limit.</li>
+    </ul>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-cause-h">
+    <p class="kicker" id="pm-cause-h"><span>04</span> Root cause</p>
+    <p class="pm-p">Several dashboard routes read every row of the index, 209,000 records and about 3.4 GB of vectors, to select a few metadata columns. One route also opened a new connection to the index on every request. The dashboard polled these routes every few seconds.</p>
+    <p class="pm-p">The memory was freed. The operating system on the workstation did not take it back: the freed buffers stayed marked as in use, so the process kept growing. A second machine on an older release of the same operating system marks the same buffers as reclaimable, and never showed the problem.</p>
+  </section>
+
+  <section class="section cs-section" aria-labelledby="pm-changes-h">
+    <p class="kicker" id="pm-changes-h"><span>05</span> What we changed</p>
+    <ul class="pm-bullets">
+      <li>The routes now read only the columns and rows they use.</li>
+      <li>The index&#x27;s caches have a size limit.</li>
+      <li>Indexing takes a lock, so a second run exits instead of racing the first.</li>
+      <li>A script now reproduces the leak, and a test checks that the dashboard routes never read the whole index.</li>
+      <li>The 4 GB restart limit stays, in the process manager&#x27;s configuration.</li>
+    </ul>
+  </section>
+  <p class="work-back section pager"><a class="btn btn-solid" href="/decisions/">All postmortems</a> <a class="btn btn-line" href="/decisions/the-week-the-token-budget-ran-out/" rel="next">Older</a></p>
+</main>
+
+<footer class="bo-foot">
+  <p class="foot-mark">bad.llc &middot; est. 2026 &middot; no refunds</p>
+  <p>Bad Decisions. Published by Bad Omen.</p>
+  <nav class="bo-foot-nav foot-site" aria-label="Footer"><ul><li><a href="/">Home</a></li><li><a href="/projects/">Projects</a></li><li><a href="/bad/">Bad ___</a></li><li><a href="/news/">Bad News</a></li><li><a href="/research/">Bad Research</a></li><li><a href="/decisions/">Bad Decisions</a></li><li><a href="/company/">Bad Company</a></li><li><a href="/ideas/">Bad Ideas</a></li><li><a href="/movies/">Bad Movies</a></li><li><a href="/reviews/">Bad Reviews</a></li><li><a href="/code/">Bad Code</a></li><li><a href="/advice/">Bad Advice</a></li><li><a href="/work/">Our work</a></li><li><a href="/#staff">Staff</a></li><li><a href="mailto:john@bad.llc">Contact</a></li><li><a href="/feed.xml">RSS</a></li></ul></nav>
+  <div class="bo-foot-band">
+    <p class="bo-foot-mark">A Bad Omen project &middot; <a href="https://bad.llc">bad.llc</a></p>
+    <nav class="bo-foot-nav" aria-label="Bad Omen projects">
+      <ul>
+        <li><a href="https://bad.llc" aria-current="page">bad.llc</a></li>
+        <li><a href="https://cassie.sh">cassie.sh</a></li>
+        <li><a href="https://carrie.sh">carrie.sh</a></li>
+        <li><a href="https://github.com/saltyfireball/orca">Orca</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
