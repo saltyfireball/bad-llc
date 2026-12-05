@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish public/ to the Cloudflare Pages project bad-llc. There is no build step.
+# Build and publish the site and withdrawal middleware to Cloudflare Pages project bad-llc.
 # Runs on macOS and Linux: portable sed backups, shasum or sha256sum for SHA-256.
 # Uses CLOUDFLARE_API_TOKEN when set; otherwise reads CF_PAGES_TOKEN from Infisical.
 # SECRETS_PROJECT selects the project, falling back to CASSANDRA_SECRETS_PROJECT.
@@ -25,7 +25,9 @@ trap 'rm -rf "$stage"' EXIT
 # its JSON file (tests still want the generated pages committed).
 python3 tools/works.py >/dev/null
 python3 tools/sections.py >/dev/null
-cp -R public/. "$stage/"
+python3 tools/withdrawn.py "$stage"
+mkdir -p "$stage/public"
+cp -R public/. "$stage/public/"
 if command -v shasum >/dev/null 2>&1; then
   sha256=(shasum -a 256)
 elif command -v sha256sum >/dev/null 2>&1; then
@@ -37,7 +39,7 @@ fi
 for asset in style.css nav.js omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
   [ -f "public/$asset" ] || continue
   hash="$("${sha256[@]}" "public/$asset" | cut -c1-12)"
-  for page in "$stage"/*.html "$stage"/*/index.html "$stage"/*/*/index.html; do
+  for page in "$stage/public"/*.html "$stage/public"/*/index.html "$stage/public"/*/*/index.html; do
     [ -f "$page" ] || continue
     # 404.html is served at any depth, so it links root-relative: "/style.css".
     sed -i.bak "s|\"\(/\{0,1\}\)$asset\"|\"\1$asset?v=$hash\"|" "$page"
@@ -48,7 +50,7 @@ done
 # The same 4 hour cache hits the duet's clips, stills and atlases (.mp4, .webp), and their
 # manifests (JSON, never cached) cannot carry a ?v=: a stale clip played against a fresh still
 # (SLRM-1925). So each duet media file goes up under a content-hashed name instead.
-python3 tools/stamp_duet.py "$stage"
+python3 tools/stamp_duet.py "$stage/public"
 
 if [ "${DEPLOY_DRY_RUN:-0}" = 1 ]; then
   python3 -c 'import pathlib, sys; p = pathlib.Path(sys.argv[1]); count = sum(f.is_file() for f in p.rglob("*")); print(f"Dry run: staged {count} files in {p}")' "$stage"
@@ -69,4 +71,6 @@ CLOUDFLARE_ACCOUNT_ID="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOK
   "https://api.cloudflare.com/client/v4/zones?name=bad.llc" | jq -er '.result[0].account.id')"
 export CLOUDFLARE_ACCOUNT_ID
 
-npx --yes wrangler@4 pages deploy "$stage" --project-name bad-llc --branch "$branch"
+# Wrangler discovers ./functions from its working directory, separately from assets.
+# Keep middleware outside public/ so its source is never uploaded as a static asset.
+(cd "$stage" && npx --yes wrangler@4 pages deploy ./public --project-name bad-llc --branch "$branch")

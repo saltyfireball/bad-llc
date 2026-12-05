@@ -74,7 +74,7 @@ class StampTest(unittest.TestCase):
 
     def test_deploy_stamps_the_stage(self):
         deploy = (ROOT / "deploy.sh").read_text()
-        self.assertIn('python3 tools/stamp_duet.py "$stage"', deploy)
+        self.assertIn('python3 tools/stamp_duet.py "$stage/public"', deploy)
         self.assertLess(deploy.index("stamp_duet.py"), deploy.index("pages deploy"))
 
     def test_unnamed_media_is_refused(self):

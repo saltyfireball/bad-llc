@@ -20,7 +20,7 @@ class DeployTest(unittest.TestCase):
         self.bin = self.root / "bin"
         self.bin.mkdir()
         # Isolate PATH so each hash implementation can be exercised independently.
-        for name in ("bash", "dirname", "mktemp", "cp", "sed", "rm", "cut"):
+        for name in ("bash", "dirname", "mktemp", "mkdir", "cp", "sed", "rm", "cut"):
             (self.bin / name).symlink_to(shutil.which(name))
         (self.bin / "python3").symlink_to(sys.executable)
         self.hash_tool = next(name for name in ("shasum", "sha256sum") if shutil.which(name))
@@ -29,6 +29,8 @@ class DeployTest(unittest.TestCase):
         (self.root / "tools").mkdir()
         for name in ("works.py", "sections.py"):
             (self.root / "tools" / name).write_text("pass\n")
+        shutil.copy(ROOT / "tools/withdrawn.py", self.root / "tools/withdrawn.py")
+        (self.root / "tools/withdrawn.json").write_text('["/research/withdrawn-test/"]\n')
         (self.root / "tools/stamp_duet.py").write_text(
             "import pathlib, sys\n"
             "(pathlib.Path(sys.argv[1]) / 'stamped.txt').write_text('stamped')\n"
@@ -55,7 +57,12 @@ class DeployTest(unittest.TestCase):
                   "assert os.environ['CLOUDFLARE_API_TOKEN'] == 'test-token'\n"
                   "assert os.environ['CLOUDFLARE_ACCOUNT_ID'] == 'test-account'\n"
                   "assert sys.argv[1:5] == ['--yes', 'wrangler@4', 'pages', 'deploy']\n"
-                  "assert sys.argv[6:] == ['--project-name', 'bad-llc', '--branch', 'main']\n"
+                  "assert sys.argv[5] == './public'\n"
+                  "assert sys.argv[6:] == ['--project-name', 'bad-llc', '--branch', os.environ['TEST_BRANCH']]\n"
+                  "middleware = Path('functions/_middleware.js').read_text()\n"
+                  "assert '/research/withdrawn-test/' in middleware\n"
+                  "assert not Path('public/functions').exists()\n"
+                  "(root / 'uploaded-middleware.js').write_text(middleware)\n"
                   "shutil.copytree(sys.argv[5], root / 'uploaded')\n")
 
     def stub(self, name, body):
@@ -64,16 +71,16 @@ class DeployTest(unittest.TestCase):
                         "root = Path(os.environ['TEST_ROOT'])\n" + body)
         path.chmod(0o755)
 
-    def run_deploy(self, **env):
-        result = subprocess.run([str(self.bin / "bash"), str(self.root / "deploy.sh"), "main"],
-                                env=dict(self.env, **env), text=True, capture_output=True)
+    def run_deploy(self, branch="main", **env):
+        result = subprocess.run([str(self.bin / "bash"), str(self.root / "deploy.sh"), branch],
+                                env=dict(self.env, TEST_BRANCH=branch, **env), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("test-token", result.stdout + result.stderr)
         return result
 
     def test_dry_run_skips_credentials_and_network_and_cleans_stage(self):
         result = self.run_deploy(DEPLOY_DRY_RUN="1")
-        self.assertIn("Dry run: staged 10 files in ", result.stdout)
+        self.assertIn("Dry run: staged 11 files in ", result.stdout)
         stage = result.stdout.strip().split(" files in ")[-1]
         self.assertFalse(Path(stage).exists())
         for name in ("secret-args.json", "curl-called", "uploaded"):
@@ -82,6 +89,19 @@ class DeployTest(unittest.TestCase):
     def test_environment_token_bypasses_secret(self):
         self.run_deploy(CLOUDFLARE_API_TOKEN="test-token", SECRETS_PROJECT="ignored")
         self.assertFalse((self.root / "secret-args.json").exists())
+
+    def test_preview_upload_finds_generated_functions(self):
+        self.run_deploy(branch="preview", CLOUDFLARE_API_TOKEN="test-token")
+        self.assertIn("export function onRequest", (self.root / "uploaded-middleware.js").read_text())
+
+    def test_invalid_withdrawal_stops_before_credentials_or_upload(self):
+        (self.root / "tools/withdrawn.json").write_text('["/work/wrong-section/"]')
+        result = subprocess.run([str(self.bin / "bash"), str(self.root / "deploy.sh")],
+                                env=self.env, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid withdrawn prefix", result.stderr)
+        for name in ("secret-args.json", "curl-called", "uploaded"):
+            self.assertFalse((self.root / name).exists(), name)
 
     def test_secret_project_precedence(self):
         cases = (({}, []),
