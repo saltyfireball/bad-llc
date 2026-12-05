@@ -682,7 +682,7 @@ html.blink #omen-lid-bottom { animation: omen-blink .3s ease-in-out; }
    hit area without moving the line (SLRM-1952). */
 .bo-foot-nav a { padding: .3125rem 0; }
 /* one section gap below the page, not the kit's own 5 to 9rem (SLRM-1953) */
-.bo-foot { margin-top: var(--bo-section); }
+.bo-foot { position: relative; margin-top: var(--bo-section); }
 .label-body a { text-decoration: underline; text-underline-offset: .2em; }
 .eggs:empty { display: none; }
 
@@ -707,12 +707,21 @@ html.blink #omen-lid-bottom { animation: omen-blink .3s ease-in-out; }
 .nope-msg { min-height: 1.8em; margin-top: .75rem; color: var(--bo-bone); }
 
 .perch {
-  display: block;
+  position: absolute;
+  right: var(--bo-gut);
+  bottom: 3rem;
   width: 9rem;
-  max-width: 100%;
   height: auto;
-  margin: 2rem 0 0 auto;
   pointer-events: none;
+}
+@media (max-width: 69.99rem) {
+  /* Reserve a perch beside the button and its messages before Draven arrives. */
+  .eggs { padding-right: 5rem; min-height: 5rem; }
+  .perch {
+    top: var(--bo-space-6);
+    bottom: auto;
+    width: 4rem;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .perch { animation: omen-drop .5s both; }
