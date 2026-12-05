@@ -36,7 +36,7 @@ else
   echo "deploy.sh requires shasum or sha256sum" >&2
   exit 1
 fi
-for asset in style.css nav.js omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
+for asset in style.css brand/tokens.css brand/brand.css nav.js omen.js duet.js work.js kit/v1/tokens.css kit/v1/footer.css kit/v1/portrait.css kit/v1/portrait-core.js kit/v1/ident/ident.css kit/v1/ident/ident.js; do
   [ -f "public/$asset" ] || continue
   hash="$("${sha256[@]}" "public/$asset" | cut -c1-12)"
   for page in "$stage/public"/*.html "$stage/public"/*/index.html "$stage/public"/*/*/index.html; do

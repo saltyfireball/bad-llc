@@ -1,12 +1,10 @@
 /* Bad Omen. Static, no build step. ASCII only. */
 
-/* Fonts and every --bo-* token come from kit/v1/tokens.css, loaded first. */
-
-:root {
-  /* One gap between sections (SLRM-1953): the kit's 4.5 to 8.5rem stacked on each section's own
-     heading space read as too much. 3.5rem on a phone, 6rem from about 1280px. Same on all three sites. */
-  --bo-section: clamp(3.5rem, 2rem + 5vw, 6rem);
-}
+/* Fonts come from kit/v1/tokens.css; every --bo-* token from brand/tokens.css, loaded after it and
+   generated from brand/tokens.json (BAD-1500). A division page sets data-division on <html> and the
+   same names carry that division's values.
+   --bo-section, the one gap between sections (SLRM-1953), is 3.5rem on a phone and 6rem from about
+   1280px, the same on all three sites; it lives in tokens.json now, not here. */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -1242,57 +1240,98 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .post-letter { margin: 0 0 1rem; padding: .25rem 0 .25rem 1rem; border-left: 2px solid var(--bo-red); font: italic 300 1.15rem/1.6 var(--bo-serif); color: var(--bo-bone-2); }
 .post-letter p { margin: 0; }
 
-/* ---------- Bad Research (BAD-1490) ----------
+/* ---------- Bad Research (BAD-1490, BAD-1500) ----------
    External CSS is required by the site's style-src 'self' policy. The reviewed
-   article HTML comes from Cassandra; the page owns its column and presentation. */
+   article HTML comes from Cassandra; the page owns its column and presentation.
+   Research pages carry data-division="research", so every --bo-* here is the lab's
+   (brand/tokens.json): its charcoal, Recursive Sans, cyan links and subheads, the
+   reports' underlined h2 with the corporate red bar. Pirata One stays on the title. */
 .research-page {
-  width: min(46rem, calc(100% - 2 * var(--bo-gut)));
+  width: min(var(--bo-measure), calc(100% - 2 * var(--bo-gut)));
   margin: 0 auto;
   padding-top: clamp(2rem, 5vw, 3.5rem);
-  color: var(--bo-bone-2);
+  color: var(--bo-role-text-body);
+  line-height: var(--bo-leading-body);
 }
 .research-page h1 {
   margin: .65rem 0 1.25rem;
-  color: var(--bo-bone);
+  color: var(--bo-role-heading);
   font: 400 clamp(2.5rem, 7vw, 4.5rem)/.98 var(--bo-display);
   text-wrap: balance;
 }
 .research-page .kicker {
-  color: var(--bo-ash-lt);
+  color: var(--bo-role-text-muted);
   font: var(--bo-text-label)/1.5 var(--bo-mono);
   letter-spacing: var(--bo-track-label);
   text-transform: uppercase;
 }
 .research-page h2, .research-page h3 {
   margin: 2.5rem 0 1rem;
-  color: var(--bo-bone);
-  font: 400 1.75rem/1.2 var(--bo-sans);
+  color: var(--bo-role-heading);
+  font: var(--bo-weight-heading) 1.6rem/var(--bo-leading-heading) var(--bo-sans);
+  letter-spacing: -.01em;
 }
-.research-page h3 { font-size: var(--bo-text-h3); }
+.research-page h2 {
+  position: relative;
+  padding-bottom: .35em;
+  border-bottom: 1px solid var(--bo-role-rule);
+}
+.research-page h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3rem;
+  height: 2px;
+  background: var(--bo-role-accent);
+}
+.research-page h3 { font-size: var(--bo-text-h3); color: var(--bo-role-subhead); }
+.research-page strong { color: var(--bo-role-heading); font-weight: var(--bo-weight-strong); }
 .research-page p, .research-page ul, .research-page ol { margin-bottom: 1.25rem; }
 .research-page li { margin-bottom: .5rem; }
+.research-page li::marker { color: var(--bo-role-accent); }
 .research-page ul, .research-page ol { padding-left: 1.5rem; }
 .research-page ul { list-style: disc; }
 .research-page .research-meta {
   margin: 1rem 0 2rem;
-  color: var(--bo-ash-lt);
+  color: var(--bo-role-text-muted);
   font: var(--bo-text-small)/1.7 var(--bo-mono);
 }
-.research-abstract { margin: 2rem 0; padding: 1.5rem 0; border-block: 1px solid var(--bo-line); }
-.research-abstract h2 { margin-top: 0; font-size: var(--bo-text-h3); }
+.research-abstract {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 3px solid var(--bo-role-accent);
+  border-radius: 0 var(--bo-radius-card) var(--bo-radius-card) 0;
+  background: var(--bo-role-surface);
+}
+.research-page .research-abstract h2 {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--bo-role-text-muted);
+  font: var(--bo-text-label)/1.5 var(--bo-mono);
+  letter-spacing: var(--bo-track-label);
+  text-transform: uppercase;
+}
+.research-page .research-abstract h2::before { content: none; }
 .research-abstract p:last-child { margin-bottom: 0; }
-.research-page a { text-underline-offset: .2em; }
-.research-page a:hover { color: var(--bo-bone); }
+.research-page a {
+  color: var(--bo-role-link);
+  text-decoration-color: color-mix(in srgb, var(--bo-role-link) 45%, transparent);
+  text-underline-offset: .2em;
+}
+.research-page a:hover { text-decoration-color: currentColor; }
 .research-page a[download] {
   display: inline-block;
   margin-top: 1rem;
   padding: .85rem 1.2rem;
-  border: 1px solid var(--bo-ash-lt);
-  color: var(--bo-bone);
+  border: 1px solid var(--bo-role-text-muted);
+  border-radius: var(--bo-radius-card);
+  color: var(--bo-role-text);
   font: var(--bo-text-small)/1.5 var(--bo-mono);
   text-decoration: none;
 }
-.research-page a[download]:hover { background: var(--bo-ink-2); border-color: var(--bo-bone); }
+.research-page a[download]:hover { background: var(--bo-role-surface); border-color: var(--bo-role-text); }
 .research-page table {
   display: block;
   width: 100%;
@@ -1305,34 +1344,107 @@ p.news-title { font-size: clamp(2.5rem, 9vw, 4.5rem); }
 .research-page th, .research-page td {
   min-width: 8rem;
   padding: .85rem 1rem;
-  border-bottom: 1px solid var(--bo-line);
+  border-bottom: 1px solid var(--bo-role-rule);
   text-align: left;
   vertical-align: top;
 }
-.research-page th { border-top: 2px solid var(--bo-red); color: var(--bo-bone); background: var(--bo-ink-2); }
+.research-page th { border-top: 2px solid var(--bo-role-accent); color: var(--bo-role-heading); background: var(--bo-role-surface); }
 .research-page td { font-variant-numeric: tabular-nums; }
 .research-page td:last-child { min-width: 12rem; }
 .research-page .footnotes {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--bo-line);
-  color: var(--bo-ash-lt);
+  border-top: 1px solid var(--bo-role-rule);
+  color: var(--bo-role-text-muted);
   font-size: var(--bo-text-small);
 }
 .research-page .footnotes li { padding-left: .5rem; scroll-margin-top: 2rem; }
 .research-page .footnotes ol { list-style: decimal; }
 .research-page sup { font: .75em/1 var(--bo-mono); scroll-margin-top: 2rem; }
-.research-page .footnote, .research-page .footnote-ref, .research-page .footnote-backref { color: var(--bo-bone); }
-.research-page pre { overflow-x: auto; padding: 1rem; background: var(--bo-ink-2); }
-.research-page blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 2px solid var(--bo-red); }
-.research-page .redacted { display: inline-block; width: 5em; height: 1em; background: var(--bo-bone); vertical-align: baseline; }
-.research-card { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bo-line); }
-.research-card h2 { margin-top: 0; font: 400 clamp(1.75rem, 4vw, 2.5rem)/1.1 var(--bo-display); }
-.research-card h2 a { text-decoration: none; }
+.research-page .footnote, .research-page .footnote-ref, .research-page .footnote-backref { color: var(--bo-role-link); }
+.research-page pre { overflow-x: auto; padding: 1rem; border-radius: var(--bo-radius-card); background: var(--bo-role-surface); }
+.research-page blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 2px solid var(--bo-role-accent); }
+.research-page .redacted, .kit-demo .redacted { display: inline-block; width: 5em; height: 1em; background: var(--bo-role-text); vertical-align: baseline; }
+.research-card { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bo-role-rule); }
+.research-card h2 { margin-top: 0; padding-bottom: 0; border-bottom: 0; font: 400 clamp(1.75rem, 4vw, 2.5rem)/1.1 var(--bo-display); }
+.research-card h2::before { content: none; }
+.research-card h2 a { color: var(--bo-role-heading); text-decoration: none; }
 .research-card h2 a:hover { text-decoration: underline; }
 .research-card .research-meta { margin: .75rem 0 1rem; }
 @media print {
+  /* A4 with the reports' margins (BAD-1500). Only research pages have a print layout. */
+  @page { size: A4; margin: 14mm 12mm; }
   .research-site .topbar, .research-site .bo-foot { display: none; }
   .research-page { width: 100%; max-width: none; }
   .research-page table { display: table; overflow: visible; }
+}
+
+/* ---------- Brand kit (BAD-1500) ----------
+   /brand/: the samples' own classes (swatches, scale, bars) are generated into brand/brand.css. */
+.kit { width: min(var(--bo-wrap), calc(100% - 2 * var(--bo-gut))); margin: 0 auto; padding-bottom: var(--bo-section); }
+.kit h1 { margin: .65rem 0 1.25rem; font: 400 var(--bo-text-h2)/var(--bo-leading-display) var(--bo-display); }
+.kit h2 { margin-bottom: 1.5rem; font: 400 clamp(2rem, 5vw, 3rem)/1 var(--bo-display); }
+.kit h3 { margin: 2.5rem 0 1rem; font: 400 var(--bo-text-h3)/1.3 var(--bo-sans); }
+.kit h4 { margin: 2rem 0 .75rem; color: var(--bo-ash-lt); font: var(--bo-text-label)/1.5 var(--bo-mono); letter-spacing: var(--bo-track-label); text-transform: uppercase; }
+.kit p { color: var(--bo-bone-2); max-width: var(--bo-measure); }
+.kit p + p { margin-top: 1rem; }
+.kit code { font: .875em/1.4 var(--bo-mono); color: var(--bo-bone); overflow-wrap: anywhere; }
+.kit pre { overflow-x: auto; margin: 1rem 0; padding: 1rem; background: var(--bo-ink-2); border: 1px solid var(--bo-line); }
+.kit pre code { white-space: pre; }
+.kit-hero { padding-top: clamp(2rem, 5vw, 3.5rem); }
+.kit-lede { font-size: var(--bo-text-lede); }
+.kit-links, .kit-list { margin-top: 1.25rem; }
+.kit-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font: var(--bo-text-small)/1.6 var(--bo-mono); }
+.kit-list { list-style: disc; padding-left: 1.25rem; color: var(--bo-bone-2); max-width: var(--bo-measure); }
+.kit-list li + li { margin-top: .5rem; }
+.kit-sec { margin-top: var(--bo-section); }
+.kit-label { color: var(--bo-ash-lt); font: var(--bo-text-label)/1.5 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; }
+.kit .kit-meta { color: var(--bo-ash-lt); font-size: var(--bo-text-small); }
+.kit-hex { font: var(--bo-text-small)/1.4 var(--bo-mono); color: var(--bo-bone-2); }
+.kit-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+.kit-logo { display: flex; flex-direction: column; gap: .6rem; }
+.kit-logo-art { display: flex; align-items: center; justify-content: flex-start; padding: 2rem 1.5rem; background: var(--bo-ink-2); border: 1px solid var(--bo-line); overflow: hidden; }
+.kit-logo-art img { width: auto; height: 64px; max-width: 100%; object-fit: contain; outline: 1px dashed var(--bo-ash); }
+.kit-clear-25 img { outline-offset: 20px; }
+.kit-clear-5 img { outline-offset: 0; }
+.kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 1rem; }
+.kit-swatch { display: grid; gap: .2rem; font-size: var(--bo-text-small); }
+.kit-chip { display: block; height: 4.5rem; margin-bottom: .4rem; border: 1px solid var(--bo-line); }
+.kit-use { color: var(--bo-ash-lt); }
+.kit-dot { display: inline-block; width: .9em; height: .9em; margin-right: .5em; vertical-align: -.1em; border: 1px solid var(--bo-line); }
+.kit-table { overflow-x: auto; }
+.kit-table table { width: 100%; border-collapse: collapse; font-size: var(--bo-text-small); }
+.kit-table th, .kit-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--bo-line); text-align: left; vertical-align: middle; }
+.kit-table th { color: var(--bo-ash-lt); font: var(--bo-text-label)/1.4 var(--bo-mono); letter-spacing: .14em; text-transform: uppercase; }
+.kit-pair { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 2rem; border: 1px solid var(--bo-line); font: 400 1rem/1 var(--bo-sans); }
+.kit-pass { color: var(--bo-ok); font-family: var(--bo-mono); }
+.kit-fail { color: var(--bo-bad); font-family: var(--bo-mono); }
+.kit-info { color: var(--bo-ash-lt); }
+.kit-families { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.kit-specimen { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.15; color: var(--bo-bone); }
+.kit .kit-specimen { max-width: none; color: var(--bo-bone); }
+.kit-scale { display: block; line-height: 1; color: var(--bo-bone); white-space: nowrap; }
+.kit-bars li { display: grid; grid-template-columns: 9rem 1fr 6rem; align-items: center; gap: 1rem; padding: .4rem 0; }
+.kit-bar { display: block; height: 1rem; background: var(--bo-red); }
+.kit-radii { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.kit-radii li { display: flex; align-items: center; gap: .6rem; font-size: var(--bo-text-small); }
+.kit-radius { display: block; width: 3rem; height: 3rem; border: 2px solid var(--bo-bone-2); }
+.kit-division + .kit-division { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--bo-line); }
+.kit-division h3 { margin-top: 0; font: 400 clamp(1.75rem, 4vw, 2.25rem)/1.1 var(--bo-display); }
+.kit-demo { margin: 1.5rem 0; padding: clamp(1.25rem, 4vw, 2.5rem); background: var(--bo-role-bg); border: 1px solid var(--bo-role-rule); border-radius: var(--bo-radius-card); color: var(--bo-role-text-body); font-family: var(--bo-sans); line-height: var(--bo-leading-body); }
+.kit .kit-demo p { max-width: var(--bo-measure); color: inherit; }
+.kit-demo .kicker { color: var(--bo-role-text-muted); font: var(--bo-text-label)/1.5 var(--bo-mono); letter-spacing: var(--bo-track-label); text-transform: uppercase; }
+.kit .kit-demo .kit-demo-h1 { margin-top: .5rem; color: var(--bo-role-heading); font: 400 clamp(2rem, 5vw, 3rem)/1 var(--bo-display); }
+.kit .kit-demo .kit-demo-meta { color: var(--bo-role-text-muted); font: var(--bo-text-small)/1.7 var(--bo-mono); }
+.kit .kit-demo .kit-demo-h2 { position: relative; margin-top: 1.5rem; padding-bottom: .35em; border-bottom: 1px solid var(--bo-role-rule); color: var(--bo-role-heading); font: var(--bo-weight-heading) 1.5rem/var(--bo-leading-heading) var(--bo-sans); }
+.kit-demo .kit-demo-h2::before { content: ""; position: absolute; left: 0; bottom: -1px; width: 3rem; height: 2px; background: var(--bo-role-accent); }
+.kit .kit-demo .kit-demo-h3 { margin-top: 1.25rem; color: var(--bo-role-subhead); font: var(--bo-weight-heading) var(--bo-text-h3)/var(--bo-leading-heading) var(--bo-sans); }
+.kit .kit-demo .kit-demo-abstract { margin-top: 1rem; padding: 1rem 1.25rem; border-left: 3px solid var(--bo-role-accent); border-radius: 0 var(--bo-radius-card) var(--bo-radius-card) 0; background: var(--bo-role-surface); }
+.kit-demo a { color: var(--bo-role-link); text-underline-offset: .2em; }
+.kit .kit-demo .kit-demo-body { margin-top: 1rem; }
+.kit-dodont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; }
+.kit-dodont h3 { margin-top: 0; }
+@media (max-width: 599px) {
+  .kit-bars li { grid-template-columns: 1fr 5rem; }
+  .kit-bars li .kit-bar { grid-column: 1 / -1; grid-row: 2; }
 }

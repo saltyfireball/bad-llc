@@ -14,6 +14,21 @@ guide (`VOICE.md`). bad.llc loads it like any other site would; cassie.sh and
 carrie.sh copy the folder. Its own README covers using it and when a change
 needs a `v2/`. Epic: SLRM-1881.
 
+## Brand kit and tokens (BAD-1500)
+
+`public/brand/tokens.json` is the one source of the design tokens: Bad Omen, the parent brand, and its
+divisions (Bad Research live, Bad News and the Bad ___ hub as slots). `python3 tools/brand.py` writes
+`public/brand/tokens.css` (every token as a `--bo-*` property; the parent on `:root`, a division on
+`[data-division="NAME"]`), `public/brand/brand.css` and the kit page at https://bad.llc/brand/.
+`tools/sections.py` runs it too, so deploy.sh rebuilds it; `tests/test_brand.py` fails when the files
+are stale, when tokens.css and tokens.json disagree, when the parent drifts from the kit's values, or
+when a text and background pair falls under WCAG AA. Schema and versioning: `public/brand/README.md`.
+
+Every page loads `/brand/tokens.css` after the kit's `tokens.css` (fonts) and before `style.css`.
+Research pages put `data-division="research"` on `<html>`, so the same names carry the lab's palette
+and Recursive Sans. The logos in `public/brand/logo/` come from
+`uv run --with fonttools --with brotli python tools/brand_logos.py`.
+
 ## Tests
 
 The living portrait player has tests (`node --test`, no dependencies, Node 20 or newer). From the repo root:

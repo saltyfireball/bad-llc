@@ -26,6 +26,10 @@ WebP atlases for the blink and the pose grid. Run from the repo root:
 
     uv run --with pillow python tools/portrait_demo.py
 
+`brand_logos.py` writes the brand kit's mark, wordmark and lockups to `public/brand/logo/` from the same
+eye and fonts (same command, `tools/brand_logos.py`). `brand.py` (stdlib) writes the tokens CSS and
+the kit page from `public/brand/tokens.json`.
+
 `glyphs.py` outlines text to SVG path data with fontTools. The wear on the eye
 is a seeded mask, so output is the same on every run. Geometry notes for the
 animation (ids, ring top, eye centre line) are in the comments at the top of
