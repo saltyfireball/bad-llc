@@ -2,6 +2,7 @@
 """Generate Pages middleware in the deploy stage (BAD-1496). Stdlib only."""
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,10 +32,7 @@ def load(path):
     if not isinstance(prefixes, list):
         raise ValueError(f"{path}: expected a JSON list of path prefixes")
     for prefix in prefixes:
-        if (not isinstance(prefix, str) or not prefix.isascii()
-                or not prefix.startswith(("/research/", "/news/"))
-                or not prefix.endswith("/") or ".." in prefix
-                or any(ord(c) < 33 or ord(c) == 127 or c in "?#%\\" for c in prefix)):
+        if not isinstance(prefix, str) or not re.fullmatch(r"/(?:research|news)/[a-z0-9-]+/", prefix):
             raise ValueError(f"{path}: invalid withdrawn prefix: {prefix!r}")
     return prefixes
 
@@ -45,7 +43,23 @@ def middleware(prefixes):
             f"const withdrawn = {json.dumps(prefixes, ensure_ascii=True)};\n"
             f"const page = {json.dumps(PAGE, ensure_ascii=True)};\n" + """
 export function onRequest({ request, next }) {
-  const path = new URL(request.url).pathname;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(new URL(request.url).pathname);
+  } catch {
+    return new Response(request.method === "HEAD" ? null : "Bad request.", {
+      status: 400,
+      statusText: "Bad Request",
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
+  // Decode separators before resolving segments, matching the asset path rather than its alias.
+  const segments = [];
+  for (const segment of decoded.split("/")) {
+    if (segment === "..") segments.pop();
+    else if (segment && segment !== ".") segments.push(segment);
+  }
+  const path = "/" + segments.join("/");
   if (withdrawn.some(prefix => path === prefix.slice(0, -1) || path.startsWith(prefix))) {
     return new Response(request.method === "HEAD" ? null : page, {
       status: 410,

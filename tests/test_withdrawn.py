@@ -17,7 +17,7 @@ class WithdrawnTest(unittest.TestCase):
     def test_list_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "withdrawn.json"
-            for prefixes in ([], ["/research/example/", "/news/example/"]):
+            for prefixes in ([], ["/research/example/", "/news/example-2/"]):
                 source.write_text(json.dumps(prefixes))
                 self.assertEqual(withdrawn.load(source), prefixes)
             for prefixes in ({}, None, "/research/example/", [1], [None],
@@ -25,7 +25,11 @@ class WithdrawnTest(unittest.TestCase):
                              ["/research/example"], ["/research/../example/"],
                              ["/news/caf\u00e9/"], ["/news/bad\n/"],
                              ["/news/example/?x/"], ["/news/example/#x/"],
-                             ["/news/%2e%2e/"], ["/news/back\\slash/"]):
+                             ["/news/%2e%2e/"], ["/news/back\\slash/"],
+                             ["/research/"], ["/news//"], ["/news/./old-story/"],
+                             ["/news/old-story<>/"], ["/news/Old-story/"],
+                             ["/research/example/nested/"], ["/news/old_story/"],
+                             ["/news/old.story/"], ["/news/old-story/\n"]):
                 with self.subTest(prefixes=prefixes):
                     source.write_text(json.dumps(prefixes))
                     with self.assertRaises(ValueError):
@@ -46,6 +50,10 @@ class WithdrawnTest(unittest.TestCase):
             self.assertNotIn("<script", text)
             self.assertIn('"Cache-Control": "no-store"', text)
             if not shutil.which("node"):
+                self.assertIn("decodeURIComponent(new URL(request.url).pathname)", text)
+                self.assertIn('decoded.split("/")', text)
+                self.assertIn('if (segment === "..") segments.pop();', text)
+                self.assertIn("status: 400", text)
                 self.assertIn('path === prefix.slice(0, -1) || path.startsWith(prefix)', text)
                 self.assertIn("return next();", text)
                 return
@@ -81,8 +89,29 @@ for (const prefix of ['/research/example/', '/news/old-story/']) {
   assert.equal(onRequest({ request: new Request('https://example.com' + prefix.slice(0, -1)),
     next() { assert.fail('Slashless page reached static assets'); } }).status, 410);
 }
+for (const path of ['/research/%65xample/', '/%72esearch/example/',
+                    '/research%2Fexample/paper.pdf', '/research/example%2Fpaper.pdf',
+                    '/research//example/', '//research///example///art.svg',
+                    '/research%2Fother%2F..%2Fexample/paper.pdf',
+                    '/research/example%2Fnested%2F..%2Fart.svg',
+                    '/research/%2e/example/', '/research/other/../example/']) {
+  assert.equal(onRequest({ request: new Request('https://example.com' + path),
+    next() { assert.fail('Encoded or normalized alias reached static assets: ' + path); }
+  }).status, 410);
+}
+for (const path of ['/research/%', '/%GG/example/', '/research/%C3%28/',
+                    '/research/example%2/paper.pdf']) {
+  for (const method of ['GET', 'HEAD']) {
+    const response = onRequest({ request: new Request('https://example.com' + path, { method }),
+      next() { assert.fail('Malformed escape reached static assets'); } });
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    if (method === 'HEAD') assert.equal(await response.text(), '');
+  }
+}
 for (const path of ['/', '/research/', '/news/', '/work/example/', '/research/example-other/',
-                    '/news/old-story-other/', '/research/other/paper.pdf', '/style.css']) {
+                    '/research/example-2/', '/news/old-story-other/', '/research/other/paper.pdf',
+                    '/research/example%2F..%2Fother/paper.pdf', '/style.css']) {
   const request = new Request('https://example.com' + path);
   const downstream = Promise.resolve(new Response('unchanged', { status: 201 }));
   let calls = 0;
