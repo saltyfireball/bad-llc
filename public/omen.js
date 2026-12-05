@@ -30,7 +30,7 @@
         r.height = 150;
         r.className = "perch";
         r.setAttribute("aria-hidden", "true");
-        d.body.appendChild(r);
+        eggs.closest("footer").appendChild(r);
       }
     });
     eggs.append(b, m);

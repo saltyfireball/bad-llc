@@ -707,11 +707,11 @@ html.blink #omen-lid-bottom { animation: omen-blink .3s ease-in-out; }
 .nope-msg { min-height: 1.8em; margin-top: .75rem; color: var(--bo-bone); }
 
 .perch {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: 0;
-  z-index: 5;
-  width: 3.5rem;
+  display: block;
+  width: 9rem;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem 0 0 auto;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
