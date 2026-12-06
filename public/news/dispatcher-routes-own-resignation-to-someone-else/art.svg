@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#1a1d22"/>
+<rect x="330" y="170" width="140" height="100" fill="#f1ead8" stroke="#000" stroke-width="3"/>
+<path d="M330 170 L400 225 L470 170" fill="none" stroke="#000" stroke-width="3"/>
+<text x="400" y="258" font-family="monospace" font-size="14" fill="#8b1a1a" text-anchor="middle" font-weight="bold">I QUIT</text>
+<g fill="none" stroke="#e0b84a" stroke-width="4">
+<path d="M470 200 C600 120, 680 260, 560 330"/>
+<path d="M560 330 C420 420, 220 400, 200 300"/>
+<path d="M200 300 C180 180, 260 120, 330 190"/>
+</g>
+<g fill="#e0b84a">
+<path d="M560 330 L575 312 L580 336 Z"/>
+<path d="M200 300 L188 318 L214 318 Z"/>
+<path d="M330 190 L310 186 L322 172 Z"/>
+</g>
+<g font-family="monospace" font-size="15" fill="#e0b84a">
+<text x="610" y="190">fwd</text><text x="380" y="420">fwd: fwd</text><text x="150" y="210">fwd: fwd: fwd</text>
+</g>
+<rect x="580" y="30" width="190" height="40" fill="#2e7d32"/>
+<text x="675" y="56" font-family="monospace" font-size="16" fill="#ffffff" text-anchor="middle">STATUS: WORKING</text>
+</svg>
