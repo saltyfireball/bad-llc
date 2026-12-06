@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<rect width="800" height="450" fill="#0d0f1a"/>
+<rect y="360" width="800" height="90" fill="#15131c"/>
+<g fill="#1c1a24">
+<rect x="40" y="290" width="60" height="70"/><rect x="110" y="250" width="40" height="110"/><rect x="160" y="300" width="80" height="60"/>
+<rect x="520" y="230" width="50" height="130"/><rect x="580" y="280" width="90" height="80"/><rect x="690" y="260" width="60" height="100"/>
+</g>
+<g fill="#f4e7b0" opacity="0.95">
+<circle cx="200" cy="120" r="18"/><circle cx="290" cy="90" r="18"/><circle cx="380" cy="130" r="18"/><circle cx="470" cy="95" r="18"/><circle cx="560" cy="125" r="18"/>
+</g>
+<g fill="none" stroke="#f4e7b0" stroke-opacity="0.3" stroke-width="8">
+<circle cx="200" cy="120" r="28"/><circle cx="290" cy="90" r="28"/><circle cx="380" cy="130" r="28"/><circle cx="470" cy="95" r="28"/><circle cx="560" cy="125" r="28"/>
+</g>
+<g font-family="monospace" font-size="13" fill="#0d0f1a" text-anchor="middle" font-weight="bold">
+<text x="200" y="125">1</text><text x="290" y="95">2</text><text x="380" y="135">3</text><text x="470" y="100">4</text><text x="560" y="130">5</text>
+</g>
+<rect x="300" y="200" width="200" height="44" rx="4" fill="#8b1a1a"/>
+<text x="400" y="229" font-family="monospace" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="bold">AWAITING APPROVAL</text>
+<circle cx="690" cy="70" r="10" fill="#f4e7b0" opacity="0.4"/>
+<text x="690" y="50" font-family="monospace" font-size="11" fill="#f4e7b0" text-anchor="middle" opacity="0.6">almost ready</text>
+</svg>
